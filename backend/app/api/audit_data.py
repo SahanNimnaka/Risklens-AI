@@ -28,6 +28,9 @@ from app.models.enums import (
     ActionStatus,
     AuditStatus,
     AuditType,
+    ControlCategory,
+    ControlEffectiveness,
+    ControlStatus,
     Department,
     FindingSeverity,
     FindingStatus,
@@ -39,6 +42,8 @@ from app.schemas.audit_data import (
     ActionPlanListResponse,
     AuditListItem,
     AuditListResponse,
+    ControlListItem,
+    ControlListResponse,
     FindingListItem,
     FindingListResponse,
 )
@@ -242,6 +247,42 @@ def _action_item(
     )
 
 
+def _control_item(
+    control: Control,
+    findings: list[Finding],
+    points: int,
+    as_of: date,
+) -> ControlListItem:
+    # Effectiveness is a current-state column. A test date after ``as_of`` is
+    # not yet known at that date, so it is withheld instead of going negative.
+    tested = control.last_tested_date
+    if tested is not None and tested > as_of:
+        tested = None
+    return ControlListItem(
+        control_ref=control.control_ref,
+        name=control.name,
+        description=control.description,
+        department=control.department,
+        category=control.category,
+        owner=control.owner,
+        frequency=control.frequency,
+        status=control.status,
+        effectiveness=control.effectiveness,
+        last_tested_date=tested,
+        days_since_tested=(as_of - tested).days if tested else None,
+        finding_count=len(findings),
+        open_finding_count=sum(
+            finding.status in UNRESOLVED_FINDING_STATUSES for finding in findings
+        ),
+        high_critical_finding_count=sum(
+            finding.severity in {FindingSeverity.HIGH, FindingSeverity.CRITICAL}
+            for finding in findings
+        ),
+        is_weak=points > 0,
+        rule_points=points,
+    )
+
+
 @router.get(
     "/audits",
     response_model=AuditListResponse,
@@ -286,6 +327,7 @@ def list_findings(
     status: FindingStatus | None = Query(default=None),
     department: Department | None = Query(default=None),
     audit_ref: str | None = Query(default=None, max_length=32),
+    control_ref: str | None = Query(default=None, max_length=32),
     rule_id: str | None = Query(default=None, max_length=64),
     search: str | None = Query(default=None, max_length=120),
     session: Session = Depends(get_db),
@@ -309,6 +351,8 @@ def list_findings(
         if department is not None and item.department is not department:
             continue
         if audit_ref is not None and item.audit_ref != audit_ref:
+            continue
+        if control_ref is not None and item.control_ref != control_ref:
             continue
         if rule_id is not None and rule_id not in item.rule_ids:
             continue
@@ -379,3 +423,67 @@ def list_actions(
 
     items.sort(key=lambda item: (item.due_date.toordinal(), item.action_id))
     return ActionPlanListResponse(as_of=as_of, total=len(items), items=items)
+
+
+@router.get(
+    "/controls",
+    response_model=ControlListResponse,
+    summary="Read-only control library with linked findings",
+)
+def list_controls(
+    as_of: date = Query(
+        default=settings.synthetic_data_reference_date,
+        description=AS_OF_DESCRIPTION,
+    ),
+    department: Department | None = Query(default=None),
+    category: ControlCategory | None = Query(default=None),
+    status: ControlStatus | None = Query(default=None),
+    effectiveness: ControlEffectiveness | None = Query(default=None),
+    weak: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
+    session: Session = Depends(get_db),
+) -> ControlListResponse:
+    """Return controls, weakest first, then by number of linked findings.
+
+    ``is_weak`` and ``rule_points`` come from the R6 hits of the risk engine:
+    an active control that is ineffective or only partially effective. The
+    control library itself has no start date, so every control is listed at
+    every ``as_of``; only its linked findings are date-aware.
+    """
+    snapshot = _load_snapshot(session, as_of)
+    points_by_control = {
+        hit.control_ref: hit.points
+        for hit in compute_risk(session, as_of).hits
+        if hit.rule_id == "R6_weak_control"
+    }
+    findings_by_control: dict[int, list[Finding]] = defaultdict(list)
+    for finding in snapshot.findings_by_id.values():
+        if finding.control_id is not None:
+            findings_by_control[finding.control_id].append(finding)
+
+    items = []
+    for control in snapshot.controls_by_id.values():
+        item = _control_item(
+            control,
+            findings_by_control[control.id],
+            points_by_control.get(control.control_ref, 0),
+            as_of,
+        )
+        if department is not None and item.department is not department:
+            continue
+        if category is not None and item.category is not category:
+            continue
+        if status is not None and item.status is not status:
+            continue
+        if effectiveness is not None and item.effectiveness is not effectiveness:
+            continue
+        if weak is not None and item.is_weak is not weak:
+            continue
+        if not _contains(search, item.control_ref, item.name, item.owner):
+            continue
+        items.append(item)
+
+    items.sort(
+        key=lambda item: (-item.rule_points, -item.finding_count, item.control_ref)
+    )
+    return ControlListResponse(as_of=as_of, total=len(items), items=items)
