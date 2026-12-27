@@ -10,6 +10,7 @@ import {
   AuditsIcon,
   BrandMark,
   CloseIcon,
+  ControlsIcon,
   DashboardIcon,
   FindingsIcon,
 } from "../ui/icons";
@@ -39,6 +40,7 @@ const NAV_SECTIONS: NavSection[] = [
       { to: "/audits", label: "Audits", icon: AuditsIcon },
       { to: "/findings", label: "Risk findings", icon: FindingsIcon },
       { to: "/actions", label: "Action plans", icon: ActionsIcon },
+      { to: "/controls", label: "Controls", icon: ControlsIcon },
     ],
   },
   {

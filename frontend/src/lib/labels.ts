@@ -2,6 +2,10 @@ import type {
   ActionStatus,
   AuditStatus,
   AuditType,
+  ControlCategory,
+  ControlEffectiveness,
+  ControlFrequency,
+  ControlStatus,
   Department,
   FindingSeverity,
   FindingStatus,
@@ -104,15 +108,14 @@ export function ruleEntityLabel(entityType: string): string {
   return ruleEntityLabels[entityType] ?? entityType.replaceAll("_", " ");
 }
 
-/** Labels used by typed rule evidence from R6 weak-control hits. */
-export const controlEffectivenessLabels: Record<string, string> = {
+export const controlEffectivenessLabels: Record<ControlEffectiveness, string> = {
   effective: "Effective",
   partially_effective: "Partially effective",
   ineffective: "Ineffective",
   not_tested: "Not tested",
 };
 
-export const controlCategoryLabels: Record<string, string> = {
+export const controlCategoryLabels: Record<ControlCategory, string> = {
   access_management: "Access management",
   segregation_of_duties: "Segregation of duties",
   reconciliation: "Reconciliation",
@@ -123,6 +126,30 @@ export const controlCategoryLabels: Record<string, string> = {
   physical_security: "Physical security",
   training_awareness: "Training awareness",
 };
+
+export const controlStatusLabels: Record<ControlStatus, string> = {
+  active: "Active",
+  inactive: "Inactive",
+  retired: "Retired",
+};
+
+export const controlFrequencyLabels: Record<ControlFrequency, string> = {
+  continuous: "Continuous",
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  quarterly: "Quarterly",
+  annual: "Annual",
+  ad_hoc: "Ad hoc",
+};
+
+export function controlCategoryOptions(): SelectOption<ControlCategory>[] {
+  return optionsFrom(controlCategoryLabels);
+}
+
+export function controlEffectivenessOptions(): SelectOption<ControlEffectiveness>[] {
+  return optionsFrom(controlEffectivenessLabels);
+}
 
 export function departmentOptions(): SelectOption<Department>[] {
   return optionsFrom(departmentLabels);

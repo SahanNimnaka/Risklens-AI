@@ -250,3 +250,53 @@ export interface AuditAnomalyDetail extends AuditAnomaly {
   disclaimer: string;
   all_deviations: FeatureDeviation[];
 }
+
+export type ControlCategory =
+  | "access_management"
+  | "segregation_of_duties"
+  | "reconciliation"
+  | "approval_workflow"
+  | "change_management"
+  | "vendor_management"
+  | "data_protection"
+  | "physical_security"
+  | "training_awareness";
+
+export type ControlFrequency =
+  | "continuous"
+  | "daily"
+  | "weekly"
+  | "monthly"
+  | "quarterly"
+  | "annual"
+  | "ad_hoc";
+
+export type ControlStatus = "active" | "inactive" | "retired";
+
+export type ControlEffectiveness =
+  | "effective"
+  | "partially_effective"
+  | "ineffective"
+  | "not_tested";
+
+/** `is_weak` and `rule_points` are the API's R6 result, never derived here. */
+export interface ControlListItem {
+  control_ref: string;
+  name: string;
+  description: string | null;
+  department: Department;
+  category: ControlCategory;
+  owner: string;
+  frequency: ControlFrequency;
+  status: ControlStatus;
+  effectiveness: ControlEffectiveness;
+  last_tested_date: string | null;
+  days_since_tested: number | null;
+  finding_count: number;
+  open_finding_count: number;
+  high_critical_finding_count: number;
+  is_weak: boolean;
+  rule_points: number;
+}
+
+export type ControlListResponse = ListResponse<ControlListItem>;

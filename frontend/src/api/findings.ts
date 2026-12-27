@@ -13,6 +13,7 @@ export interface FindingListFilters {
   status?: FindingStatus | "";
   department?: Department | "";
   auditRef?: string;
+  controlRef?: string;
   ruleId?: string;
   search?: string;
 }
@@ -36,6 +37,7 @@ export function fetchFindings(
       status: filters.status || undefined,
       department: filters.department || undefined,
       audit_ref: filters.auditRef?.trim() || undefined,
+      control_ref: filters.controlRef?.trim() || undefined,
       rule_id: filters.ruleId?.trim() || undefined,
       search: filters.search?.trim() || undefined,
     },
