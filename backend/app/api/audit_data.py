@@ -327,6 +327,7 @@ def list_findings(
     status: FindingStatus | None = Query(default=None),
     department: Department | None = Query(default=None),
     audit_ref: str | None = Query(default=None, max_length=32),
+    control_ref: str | None = Query(default=None, max_length=32),
     rule_id: str | None = Query(default=None, max_length=64),
     search: str | None = Query(default=None, max_length=120),
     session: Session = Depends(get_db),
@@ -350,6 +351,8 @@ def list_findings(
         if department is not None and item.department is not department:
             continue
         if audit_ref is not None and item.audit_ref != audit_ref:
+            continue
+        if control_ref is not None and item.control_ref != control_ref:
             continue
         if rule_id is not None and rule_id not in item.rule_ids:
             continue
