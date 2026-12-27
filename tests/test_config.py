@@ -10,9 +10,11 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+from fastapi.testclient import TestClient
 from sqlalchemy.engine import make_url
 
-from app.core.config import ENV_FILE, PROJECT_ROOT, settings
+from app.core.config import ENV_FILE, PROJECT_ROOT, Settings, settings
+from app.main import app
 
 
 def test_env_file_is_resolved_from_the_repository_root():
@@ -36,3 +38,21 @@ def test_project_root_points_at_the_repository():
     assert (PROJECT_ROOT / "alembic.ini").exists()
     assert (PROJECT_ROOT / "backend" / "app").is_dir()
     assert isinstance(PROJECT_ROOT, Path)
+
+
+def test_cors_origins_are_parsed_from_a_comma_separated_value():
+    configured = Settings(
+        cors_allowed_origins=" https://a.example/, https://b.example ,"
+    )
+    assert configured.cors_origins == ["https://a.example", "https://b.example"]
+
+
+def test_only_configured_origins_receive_cors_headers():
+    client = TestClient(app)
+    allowed = settings.cors_origins[0]
+
+    accepted = client.get("/health", headers={"Origin": allowed})
+    assert accepted.headers["access-control-allow-origin"] == allowed
+
+    rejected = client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in rejected.headers

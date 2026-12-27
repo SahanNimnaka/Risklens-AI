@@ -190,3 +190,32 @@ export function AlertCircleIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function ControlsIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3 5 6v5c0 4.6 2.9 8.2 7 10 4.1-1.8 7-5.4 7-10V6l-7-3Z" />
+      <path d="m9 12 2 2 4-4" />
+    </Icon>
+  );
+}
+
+export function RecurringIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11a8 8 0 0 1 14-4.5L20 9" />
+      <path d="M20 4v5h-5" />
+      <path d="M20 13a8 8 0 0 1-14 4.5L4 15" />
+      <path d="M4 20v-5h5" />
+    </Icon>
+  );
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 4v11m0 0 4-4m-4 4-4-4" />
+      <path d="M5 19h14" />
+    </Icon>
+  );
+}

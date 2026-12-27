@@ -20,7 +20,10 @@ RiskLens AI provides a unified, read-only interface for exploring this informati
 - **Audit Register** — Browse audit records and inspect their risk context.
 - **Findings Register** — Review findings, severity, related audit information, and associated actions.
 - **Action Plans** — Monitor remediation actions and overdue status.
+- **Control Register** — See weak and untested controls and the findings raised against them.
+- **Recurring Findings** — Spot the same root cause repeating within a department.
 - **Anomaly Register** — Surface audits with unusual patterns for further review.
+- **CSV Export** — Download any filtered register.
 - **Historical Views** — Explore data using an `as_of` date.
 - **URL-Synced Filters** — Share filtered views and retain state across reloads and browser navigation.
 - **Audit-to-Action Traceability** — Navigate from an audit to its findings and related action plans.
@@ -45,6 +48,24 @@ The anomaly module uses **Isolation Forest** to identify audit records with unus
 The pipeline includes feature preparation, eligibility checks, peer normalization, and clipping. Anomaly results are advisory signals intended to help prioritize review.
 
 > An anomaly flag indicates an unusual pattern. It does **not** establish fraud, misconduct, or a confirmed control failure.
+
+---
+
+The detector is evaluated by planting known patterns in copies of the data. At
+the default date it ranks them with a mean ROC-AUC of **0.92**, level with simple
+z-score baselines (0.92–0.93), and its advisory flag catches about half of them.
+These are synthetic, self-designed patterns, not a real-world accuracy figure.
+See [Phase 7 in the progress log](docs/PROGRESS.md) for the method and results.
+
+A separate helper, `backend/services/ml.py`, compares supervised models. It is
+**not** used by the application because the project has no labelled outcomes.
+
+---
+
+## Live Deployment
+
+- Application: <https://risklens-ai-sandy.vercel.app>
+- API: <https://risklens-ai-backend.vercel.app> (interactive docs at `/docs`)
 
 ---
 
@@ -164,17 +185,39 @@ On Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the backend dependencies using the dependency file included in the backend directory.
+Install the dependencies:
 
-Configure the required environment variables for your local PostgreSQL database. **Use the repository’s environment example and backend instructions for the exact variable names.**
+```powershell
+pip install -r requirements.txt
+```
 
-Apply database migrations and load the synthetic demo data using the project’s documented commands.
+Create a PostgreSQL database named `risklens_ai`, copy `.env.example` to `.env`
+and set `DATABASE_URL` to your own credentials. Then create the tables and load
+the synthetic data:
+
+```powershell
+alembic upgrade head
+$env:PYTHONPATH="backend"
+python -m app.modules.synthetic_data.cli --load
+```
 
 ### 3. Start the backend
 
-Run the FastAPI application using the backend’s development command.
+```powershell
+$env:PYTHONPATH="backend"
+uvicorn app.main:app --reload
+```
 
-The API provides a health endpoint and endpoints for risk summaries, anomalies, audits, findings, and action plans.
+| Endpoint | Returns |
+|---|---|
+| `GET /health`, `GET /health/database` | Service and database status |
+| `GET /risk/summary`, `/risk/rules`, `/risk/departments`, `/risk/findings/{ref}` | Deterministic risk scores and explanations |
+| `GET /audits`, `/findings`, `/actions`, `/controls` | Filterable registers |
+| `GET /recurring-findings` | Rule R4 patterns with their findings |
+| `GET /anomalies/audits` | Ranked anomaly results |
+
+Data endpoints, except `/risk/rules`, accept `?as_of=YYYY-MM-DD`. To let another
+browser origin call the API directly, set `CORS_ALLOWED_ORIGINS` (comma-separated).
 
 ### 4. Start the frontend
 
@@ -196,13 +239,13 @@ The project’s latest reported validation results:
 
 | Check | Result |
 |---|---|
-| Backend tests | **139 passed** |
-| Frontend tests | **86 passed across 10 files** |
+| Backend tests | **180 passed** |
+| Frontend tests | **95 passed across 12 files** |
 | Frontend typecheck | Passed |
 | Frontend production build | Succeeded |
 | Git diff check | Clean |
 
-The production build currently reports a bundle-size warning. It is known and has not been treated as a blocker for the controlled local demo.
+Pages are loaded on demand. GitHub Actions runs the same checks on every pull request.
 
 ---
 
@@ -257,7 +300,6 @@ Potential future work includes:
 - Evaluating anomaly detection with validated, labeled datasets
 - Improving model evaluation and monitoring
 - Adding stronger access controls for a production environment
-- Optimizing frontend bundle size
 - Expanding reporting and audit analytics capabilities
 
 These are possible future directions, not currently implemented features.

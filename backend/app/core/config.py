@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     database_url: str
 
+    # Comma-separated browser origins allowed to call the API directly.
+    cors_allowed_origins: str = "https://risklens-ai-sandy.vercel.app"
+
     # Synthetic dataset defaults. The reference date is fixed so generation
     # and risk calculations are reproducible; Phase 2 takes an explicit
     # as_of date instead of reading the system clock.
@@ -27,6 +30,14 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.cors_allowed_origins.split(",")
+            if origin.strip()
+        ]
 
 
 settings = Settings()
