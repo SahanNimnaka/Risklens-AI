@@ -13,6 +13,7 @@ import {
 import { Drawer } from "../../components/ui/Drawer";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { ExportButton } from "../../components/ui/ExportButton";
 import { AnomaliesIcon } from "../../components/ui/icons";
 import { LoadingState } from "../../components/ui/LoadingState";
 import {
@@ -25,6 +26,7 @@ import { TableRowAction } from "../../components/ui/TableRowAction";
 import { useApiQuery } from "../../hooks/useApiQuery";
 import { useAsOf } from "../../hooks/useAsOf";
 import { formatSignedRobustZ } from "../../lib/anomalyFeatures";
+import { anomalyExportColumns } from "../../lib/exportColumns";
 import {
   formatDate,
   formatDecimal,
@@ -313,6 +315,14 @@ export function AnomaliesPage() {
 
       <Card
         title="Anomaly ranking"
+        actions={
+          <ExportButton
+            name="anomalies"
+            asOf={asOf}
+            rows={rows}
+            columns={anomalyExportColumns}
+          />
+        }
         description="Select an audit to open the full feature deviations. Column headings sort the visible rows."
         contentClassName="p-0"
       >

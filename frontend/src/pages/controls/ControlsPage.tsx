@@ -13,6 +13,7 @@ import {
 import { Drawer } from "../../components/ui/Drawer";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { ExportButton } from "../../components/ui/ExportButton";
 import { ControlsIcon } from "../../components/ui/icons";
 import { Input } from "../../components/ui/Input";
 import { LoadingState } from "../../components/ui/LoadingState";
@@ -26,6 +27,7 @@ import { TableRowAction } from "../../components/ui/TableRowAction";
 import { useApiQuery } from "../../hooks/useApiQuery";
 import { useAsOf } from "../../hooks/useAsOf";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
+import { controlExportColumns } from "../../lib/exportColumns";
 import { formatCount, formatDate, formatNumber } from "../../lib/format";
 import {
   controlCategoryLabels,
@@ -327,6 +329,14 @@ export function ControlsPage() {
 
       <Card
         title="Control register"
+        actions={
+          <ExportButton
+            name="controls"
+            asOf={asOf}
+            rows={rows}
+            columns={controlExportColumns}
+          />
+        }
         description="Select a control to see its details and linked findings."
         contentClassName="p-0"
       >

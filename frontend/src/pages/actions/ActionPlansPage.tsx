@@ -17,6 +17,7 @@ import {
 import { Drawer } from "../../components/ui/Drawer";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { ExportButton } from "../../components/ui/ExportButton";
 import { ActionsIcon } from "../../components/ui/icons";
 import { Input } from "../../components/ui/Input";
 import { LoadingState } from "../../components/ui/LoadingState";
@@ -30,6 +31,7 @@ import { TableRowAction } from "../../components/ui/TableRowAction";
 import { useApiQuery } from "../../hooks/useApiQuery";
 import { useAsOf } from "../../hooks/useAsOf";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
+import { actionExportColumns } from "../../lib/exportColumns";
 import {
   formatCount,
   formatDate,
@@ -411,6 +413,14 @@ export function ActionPlansPage() {
 
       <Card
         title="Action register"
+        actions={
+          <ExportButton
+            name="actions"
+            asOf={asOf}
+            rows={rows}
+            columns={actionExportColumns}
+          />
+        }
         description="Select a row to open the action detail panel. Column headings sort the visible rows."
         contentClassName="p-0"
       >
