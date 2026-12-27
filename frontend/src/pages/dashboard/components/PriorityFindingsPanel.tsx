@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import type { ApiError } from "../../../api/client";
 import type { FindingListItem } from "../../../api/types";
 import { Badge } from "../../../components/ui/Badge";
@@ -20,6 +22,7 @@ interface PriorityFindingsPanelProps {
   error: ApiError | null;
   onRetry: () => void;
   href: string;
+  findingHref: (findingRef: string) => string;
   className?: string;
 }
 
@@ -29,6 +32,7 @@ export function PriorityFindingsPanel({
   error,
   onRetry,
   href,
+  findingHref,
   className,
 }: PriorityFindingsPanelProps) {
   const priorityFindings = findings ? selectPriorityFindings(findings, 5) : [];
@@ -70,7 +74,12 @@ export function PriorityFindingsPanel({
             </div>
 
             <p className="mt-1.5 text-sm font-medium leading-snug text-slate-900">
-              {finding.title}
+              <Link
+                to={findingHref(finding.finding_ref)}
+                className="rounded hover:text-accent-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+              >
+                {finding.title}
+              </Link>
             </p>
             <p
               className="mt-0.5 truncate text-xs text-slate-500"
