@@ -1,4 +1,9 @@
-import type { ActionStatus, AuditStatus, FindingStatus } from "../api/types";
+import type {
+  ActionStatus,
+  AuditStatus,
+  ControlEffectiveness,
+  FindingStatus,
+} from "../api/types";
 import type { BadgeTone } from "../components/ui/Badge";
 
 /** Status tones are shared by badges and distribution bars. */
@@ -21,4 +26,14 @@ export const auditStatusTones: Record<AuditStatus, BadgeTone> = {
   in_progress: "warning",
   completed: "success",
   cancelled: "neutral",
+};
+
+export const controlEffectivenessTones: Record<
+  ControlEffectiveness,
+  BadgeTone
+> = {
+  effective: "success",
+  partially_effective: "warning",
+  ineffective: "critical",
+  not_tested: "neutral",
 };

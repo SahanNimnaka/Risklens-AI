@@ -165,6 +165,7 @@ export function DashboardPage() {
     {
       key: "audits",
       label: "Audits",
+      href: to("/audits"),
       icon: <AuditsIcon />,
       loading: auditsQuery.loading,
       failed: Boolean(auditsQuery.error),
@@ -181,6 +182,7 @@ export function DashboardPage() {
     {
       key: "findings",
       label: "Findings identified",
+      href: to("/findings"),
       icon: <FindingsIcon />,
       loading: findingsQuery.loading,
       failed: Boolean(findingsQuery.error),
@@ -197,6 +199,7 @@ export function DashboardPage() {
     {
       key: "overdue-actions",
       label: "Overdue actions",
+      href: to("/actions?overdue=true"),
       icon: <ActionsIcon />,
       loading: actionsQuery.loading,
       failed: Boolean(actionsQuery.error),
@@ -253,48 +256,59 @@ export function DashboardPage() {
 
           <KpiStrip items={kpis} />
 
-          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
-            <PortfolioRiskPanel
-              data={risk}
-              loading={riskQuery.loading}
-              error={riskQuery.error}
-              onRetry={riskQuery.refetch}
-              className="lg:col-span-2 xl:col-span-2"
-            />
-            <OpenFindingsPanel
-              data={risk?.open_findings ?? null}
-              loading={riskQuery.loading}
-              error={riskQuery.error}
-              onRetry={riskQuery.refetch}
-            />
-            <DepartmentRiskPanel
-              data={risk?.departments ?? null}
-              loading={riskQuery.loading}
-              error={riskQuery.error}
-              onRetry={riskQuery.refetch}
-            />
+          {/* Two independent columns, so a short panel never leaves a gap
+              beside a tall one. */}
+          <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+            <div className="grid min-w-0 gap-5 xl:col-span-2">
+              <PortfolioRiskPanel
+                data={risk}
+                loading={riskQuery.loading}
+                error={riskQuery.error}
+                onRetry={riskQuery.refetch}
+              />
+              <PriorityFindingsPanel
+                findings={findings?.items ?? null}
+                loading={findingsQuery.loading}
+                error={findingsQuery.error}
+                onRetry={findingsQuery.refetch}
+                href={to("/findings")}
+                findingHref={(findingRef) =>
+                  to(`/findings?search=${encodeURIComponent(findingRef)}`)
+                }
+              />
+            </div>
+            <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-1">
+              <OpenFindingsPanel
+                data={risk?.open_findings ?? null}
+                loading={riskQuery.loading}
+                error={riskQuery.error}
+                onRetry={riskQuery.refetch}
+              />
+              <DepartmentRiskPanel
+                data={risk?.departments ?? null}
+                loading={riskQuery.loading}
+                error={riskQuery.error}
+                onRetry={riskQuery.refetch}
+              />
+              <AuditCoveragePanel
+                data={audits?.items ?? null}
+                total={audits?.total ?? null}
+                loading={auditsQuery.loading}
+                error={auditsQuery.error}
+                onRetry={auditsQuery.refetch}
+                href={to("/audits")}
+                className="md:col-span-2 xl:col-span-1"
+              />
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
             <AnomalyWatchPanel
               data={anomalies}
               loading={anomaliesQuery.loading}
               error={anomaliesQuery.error}
               onRetry={anomaliesQuery.refetch}
               href={to("/anomalies")}
-            />
-            <AuditCoveragePanel
-              data={audits?.items ?? null}
-              total={audits?.total ?? null}
-              loading={auditsQuery.loading}
-              error={auditsQuery.error}
-              onRetry={auditsQuery.refetch}
-              href={to("/audits")}
-            />
-            <PriorityFindingsPanel
-              findings={findings?.items ?? null}
-              loading={findingsQuery.loading}
-              error={findingsQuery.error}
-              onRetry={findingsQuery.refetch}
-              href={to("/findings")}
-              className="lg:col-span-2 xl:col-span-2"
             />
             <FindingsOverviewPanel
               data={findings?.items ?? null}
@@ -311,7 +325,7 @@ export function DashboardPage() {
               error={actionsQuery.error}
               onRetry={actionsQuery.refetch}
               href={to("/actions")}
-              className="lg:col-span-2 xl:col-span-3"
+              className="lg:col-span-2"
             />
           </div>
 

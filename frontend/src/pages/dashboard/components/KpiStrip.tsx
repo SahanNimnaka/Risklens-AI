@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { cx } from "../../../lib/cx";
 
@@ -8,6 +9,8 @@ export interface KpiItem {
   value: ReactNode;
   detail: ReactNode;
   icon: ReactNode;
+  /** Register behind the metric. The whole tile becomes a link. */
+  href?: string;
   badge?: ReactNode;
   loading: boolean;
   failed: boolean;
@@ -81,7 +84,16 @@ export function KpiStrip({ items }: { items: KpiItem[] }) {
                   hero ? "text-slate-400" : "text-slate-500",
                 )}
               >
-                {item.label}
+                {item.href ? (
+                  <Link
+                    to={item.href}
+                    className="rounded after:absolute after:-inset-4 hover:text-accent-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  item.label
+                )}
               </p>
               <span
                 className={cx(

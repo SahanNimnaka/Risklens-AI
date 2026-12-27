@@ -1213,6 +1213,58 @@ Validation:
 - `git diff --check`: clean. No backend, API, model, risk-rule or anomaly
   calculation changes were made.
 
+## Phase 7 - Anomaly evaluation and sparse-feature fix
+
+Earlier phases recorded anomaly scores and flags produced before this fix.
+Those entries are kept as history; the values here supersede them.
+
+### Method
+
+There are no ground-truth labels, so the evaluation plants known patterns in
+copies of the real feature frame and measures whether the detector ranks them
+near the top. Each of 30 trials overwrites 5 audits with one of three
+scenarios: remediation breakdown, severity concentration or control failure.
+Untouched audits count as negatives even though some are naturally unusual, so
+precision is conservative.
+
+```powershell
+$env:PYTHONPATH="backend"
+.\.venv\Scripts\python.exe -m app.modules.anomaly_detection.evaluate
+```
+
+### Defect found
+
+`critical_unresolved_count` and `blocked_action_count` are zero for most
+audits, so their department and global MAD are both zero and every audit
+received a normalized value of 0. Two of the eleven features never reached the
+model. When the global MAD is zero, the detector now scales by the mean
+absolute deviation; constant features stay neutral.
+
+### Results at `as_of = 2026-10-31`
+
+| Method | ROC-AUC before | ROC-AUC after | Avg precision before | Avg precision after |
+|---|---|---|---|---|
+| Isolation Forest | 0.756 | 0.918 | 0.350 | 0.515 |
+| Mean absolute z | 0.771 | 0.924 | 0.376 | 0.535 |
+| Maximum absolute z | 0.767 | 0.930 | 0.260 | 0.453 |
+
+The advisory flag's precision rose from 0.289 to 0.444 and its recall from
+0.347 to 0.533. Scores are stable across seeds (lowest rank correlation 0.979).
+
+Six audits are still flagged, but four of the six changed. Newly flagged:
+`AUD-2024-0005`, `AUD-2026-0013`, `AUD-2026-0019` and `AUD-2026-0021`. No longer
+flagged: `AUD-2025-0010`, `AUD-2026-0006`, `AUD-2026-0008` and `AUD-2026-0012`.
+Deterministic risk scores are unaffected.
+
+### Interpretation
+
+- Isolation Forest does **not** outperform the simple z-score baselines here.
+  With 56 audits, peer-relative normalization provides most of the signal.
+- The planted patterns are designed by us and are extreme by construction.
+  These figures do not estimate accuracy on real audit data.
+- The binary flag misses about half of the planted audits. Use the continuous
+  ranking first; the flag is an advisory cut.
+
 ## Known limitations
 
 - `findings.identified_date >= audits.start_date` is cross-table, so it is

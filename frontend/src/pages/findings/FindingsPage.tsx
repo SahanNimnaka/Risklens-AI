@@ -18,6 +18,7 @@ import {
 import { Drawer } from "../../components/ui/Drawer";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { ExportButton } from "../../components/ui/ExportButton";
 import { FindingsIcon } from "../../components/ui/icons";
 import { Input } from "../../components/ui/Input";
 import { LoadingState } from "../../components/ui/LoadingState";
@@ -31,6 +32,7 @@ import { TableRowAction } from "../../components/ui/TableRowAction";
 import { useApiQuery } from "../../hooks/useApiQuery";
 import { useAsOf } from "../../hooks/useAsOf";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
+import { findingExportColumns } from "../../lib/exportColumns";
 import { formatDate, formatNumber } from "../../lib/format";
 import {
   departmentLabels,
@@ -68,6 +70,7 @@ export function FindingsPage() {
   // shared as-of control. The remaining filters are URL-backed too, so a
   // reload or browser back/forward restores the same register view.
   const auditRef = readSearchParam(searchParams, "audit_ref", 32);
+  const controlRef = readSearchParam(searchParams, "control_ref", 32);
   const ruleId = readSearchParam(searchParams, "rule_id", 64);
   const search = readSearchParam(searchParams, "search", 120);
   const severityParam = readSearchParam(searchParams, "severity");
@@ -132,20 +135,45 @@ export function FindingsPage() {
         department,
         search,
         auditRef,
+        controlRef,
         ruleId,
       }),
-    [asOf, severity, status, department, search, auditRef, ruleId],
+    [
+      asOf,
+      severity,
+      status,
+      department,
+      search,
+      auditRef,
+      controlRef,
+      ruleId,
+    ],
   );
 
   // A newly filtered or re-dated register should not leave an unrelated detail
   // panel open over the table.
   useEffect(() => {
     setSelected(null);
-  }, [asOf, severity, status, department, search, auditRef, ruleId]);
+  }, [
+    asOf,
+    severity,
+    status,
+    department,
+    search,
+    auditRef,
+    controlRef,
+    ruleId,
+  ]);
 
   const data = query.data;
   const hasActiveFilters = Boolean(
-    severity || status || department || search || auditRef || ruleId,
+    severity ||
+      status ||
+      department ||
+      search ||
+      auditRef ||
+      controlRef ||
+      ruleId,
   );
 
   const rows = useMemo(
@@ -164,6 +192,7 @@ export function FindingsPage() {
       status: "",
       department: "",
       audit_ref: "",
+      control_ref: "",
       rule_id: "",
       search: "",
     });
@@ -366,6 +395,12 @@ export function FindingsPage() {
                 <span className="ml-1 font-mono text-[10px]">{auditRef}</span>
               </Badge>
             )}
+            {controlRef && (
+              <Badge tone="info">
+                Control filter:{" "}
+                <span className="ml-1 font-mono text-[10px]">{controlRef}</span>
+              </Badge>
+            )}
             {ruleId && (
               <Badge tone="info">
                 Rule filter:{" "}
@@ -389,6 +424,14 @@ export function FindingsPage() {
 
       <Card
         title="Finding register"
+        actions={
+          <ExportButton
+            name="findings"
+            asOf={asOf}
+            rows={rows}
+            columns={findingExportColumns}
+          />
+        }
         description="Select a row to open the finding detail panel. Column headings sort the visible rows."
         contentClassName="p-0"
       >

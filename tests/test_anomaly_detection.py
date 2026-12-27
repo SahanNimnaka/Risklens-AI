@@ -373,6 +373,33 @@ def test_zero_mad_department_falls_back_to_global_statistics():
     )
 
 
+def test_sparse_feature_with_zero_global_mad_still_carries_signal():
+    # Most audits have no blocked actions, so both the department and global
+    # MAD are zero. The one audit that differs must not be scored as typical.
+    values = [0.0] * 9 + [2.0]
+    result = normalize_features(
+        _normalization_frame(["finance"] * 10, values),
+        feature_names=("finding_count",),
+        min_peer_audits=8,
+    )
+
+    mean_absolute_deviation = 0.2
+    assert result.z_scores.loc[9, "finding_count"] == pytest.approx(
+        2.0 / (1.253314 * mean_absolute_deviation)
+    )
+    assert (result.z_scores.loc[:8, "finding_count"] == 0.0).all()
+
+
+def test_constant_feature_stays_neutral():
+    result = normalize_features(
+        _normalization_frame(["finance"] * 10, [3.0] * 10),
+        feature_names=("finding_count",),
+        min_peer_audits=8,
+    )
+
+    assert (result.z_scores["finding_count"] == 0.0).all()
+
+
 # ---------------------------------------------------------------------------
 # Detector behaviour
 # ---------------------------------------------------------------------------
