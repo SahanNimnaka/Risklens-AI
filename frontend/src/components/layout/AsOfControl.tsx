@@ -9,12 +9,12 @@ export function AsOfControl() {
     <div className="flex items-center gap-2">
       <label
         htmlFor="as-of-date"
-        className="hidden text-xs font-medium uppercase tracking-wide text-slate-500 sm:block"
+        className="hidden text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 sm:block"
       >
         As of
       </label>
-      <div className="relative">
-        <CalendarIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="group relative">
+        <CalendarIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent-600 transition-colors group-focus-within:text-accent-700" />
         <input
           id="as-of-date"
           type="date"
@@ -24,7 +24,7 @@ export function AsOfControl() {
               setAsOf(event.target.value);
             }
           }}
-          className="h-9 w-[9.75rem] rounded-md border border-slate-300 bg-white pl-8 pr-2 text-sm text-slate-800 shadow-sm focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-500/20"
+          className="h-9 w-[9.75rem] rounded-xl border border-slate-200 bg-white/90 pl-9 pr-2 text-sm text-slate-800 shadow-sm transition-shadow focus:border-accent-400 focus:outline-none focus:ring-4 focus:ring-accent-400/15"
         />
       </div>
       {!isDefault && (

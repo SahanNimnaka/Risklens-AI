@@ -42,13 +42,18 @@ export function Topbar({ navigationOpen, onOpenNavigation }: TopbarProps) {
       ? "API unavailable"
       : "API connected";
   const statusTone = loading
+    ? "border-amber-200 bg-amber-50 text-amber-800"
+    : error
+      ? "border-red-200 bg-red-50 text-red-700"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700";
+  const dotTone = loading
     ? "bg-amber-400"
     : error
       ? "bg-red-500"
       : "bg-emerald-500";
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/65">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -56,18 +61,24 @@ export function Topbar({ navigationOpen, onOpenNavigation }: TopbarProps) {
           aria-label="Open navigation"
           aria-expanded={navigationOpen}
           aria-controls="mobile-navigation"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:border-accent-300 hover:text-accent-700 lg:hidden"
         >
           <MenuIcon className="h-5 w-5" />
         </button>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-            RiskLens AI
-          </p>
-          <p className="truncate text-sm font-semibold text-slate-900">
-            {pageTitle}
-          </p>
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            className="hidden h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-accent-400 via-accent-500 to-indigo-500 sm:block"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-700">
+              RiskLens AI
+            </p>
+            <p className="truncate text-sm font-semibold text-slate-900">
+              {pageTitle}
+            </p>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -80,12 +91,19 @@ export function Topbar({ navigationOpen, onOpenNavigation }: TopbarProps) {
             role="status"
             aria-live="polite"
             title={error?.message}
-            className="flex items-center gap-2 text-xs font-medium text-slate-600"
+            className={cx(
+              "flex items-center gap-2 rounded-full border px-2.5 py-1 text-[11px] font-medium shadow-sm",
+              statusTone,
+            )}
           >
-            <span
-              className={cx("h-2 w-2 rounded-full", statusTone)}
-              aria-hidden="true"
-            />
+            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+              {loading && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400/70" />
+              )}
+              <span
+                className={cx("relative inline-flex h-1.5 w-1.5 rounded-full", dotTone)}
+              />
+            </span>
             <span className="hidden md:inline">{statusLabel}</span>
             <span className="sr-only md:hidden">{statusLabel}</span>
           </div>
