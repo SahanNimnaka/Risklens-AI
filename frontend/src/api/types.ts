@@ -300,3 +300,24 @@ export interface ControlListItem {
 }
 
 export type ControlListResponse = ListResponse<ControlListItem>;
+
+/** One Rule 4 cluster: findings sharing a department and root cause. */
+export interface RecurringFindingCluster {
+  department: Department;
+  root_cause_category: RootCauseCategory;
+  finding_count: number;
+  unresolved_count: number;
+  high_critical_count: number;
+  audit_count: number;
+  first_identified: string;
+  last_identified: string;
+  rule_points: number;
+  findings: FindingListItem[];
+}
+
+export interface RecurringFindingsResponse
+  extends ListResponse<RecurringFindingCluster> {
+  window_start: string;
+  window_days: number;
+  min_findings: number;
+}

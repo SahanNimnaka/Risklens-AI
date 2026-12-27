@@ -5,6 +5,8 @@ import type {
   FindingRisk,
   FindingSeverity,
   FindingStatus,
+  RecurringFindingsResponse,
+  RootCauseCategory,
 } from "./types";
 
 /** Optional filters supported by `GET /findings`. Empty strings are omitted. */
@@ -62,4 +64,23 @@ export function fetchFindingRisk(
       query: { as_of: asOf },
     },
   );
+}
+
+/** Rule 4 recurrence clusters with their member findings. */
+export function fetchRecurringFindings(
+  asOf: string,
+  signal?: AbortSignal,
+  filters: {
+    department?: Department | "";
+    rootCause?: RootCauseCategory | "";
+  } = {},
+): Promise<RecurringFindingsResponse> {
+  return apiRequest<RecurringFindingsResponse>("/recurring-findings", {
+    signal,
+    query: {
+      as_of: asOf,
+      department: filters.department || undefined,
+      root_cause: filters.rootCause || undefined,
+    },
+  });
 }
