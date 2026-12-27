@@ -44,7 +44,7 @@ Default date `as_of=2026-10-31`:
 | Finding direct rule points | 1,227 |
 | Anomaly-eligible audits | 56 |
 | Advisory flags | 6 |
-| Top anomaly | `AUD-2025-0005`, score 0.601 |
+| Top anomaly | `AUD-2024-0005`, score 0.639 |
 
 Historical date `as_of=2026-06-30`:
 
@@ -82,7 +82,7 @@ Open `/`.
 Follow **View anomalies** (or open `/anomalies`).
 
 - The default sort is score descending; the top row is
-  `AUD-2025-0005` at **0.601** and percentile **100.0%**.
+  `AUD-2024-0005` at **0.639** and percentile **100.0%**.
 - Open the drawer. It shows all 11 peer-relative deviations, the detector
   metadata and the API disclaimer.
 - Say explicitly: "unusual" is not "risky" and is not confirmed fraud or

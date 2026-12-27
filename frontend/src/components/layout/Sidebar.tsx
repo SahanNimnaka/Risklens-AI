@@ -10,8 +10,10 @@ import {
   AuditsIcon,
   BrandMark,
   CloseIcon,
+  ControlsIcon,
   DashboardIcon,
   FindingsIcon,
+  RecurringIcon,
 } from "../ui/icons";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
@@ -39,11 +41,15 @@ const NAV_SECTIONS: NavSection[] = [
       { to: "/audits", label: "Audits", icon: AuditsIcon },
       { to: "/findings", label: "Risk findings", icon: FindingsIcon },
       { to: "/actions", label: "Action plans", icon: ActionsIcon },
+      { to: "/controls", label: "Controls", icon: ControlsIcon },
     ],
   },
   {
     label: "Analytics",
-    items: [{ to: "/anomalies", label: "Anomalies", icon: AnomaliesIcon }],
+    items: [
+      { to: "/recurring", label: "Recurring findings", icon: RecurringIcon },
+      { to: "/anomalies", label: "Anomalies", icon: AnomaliesIcon },
+    ],
   },
 ];
 

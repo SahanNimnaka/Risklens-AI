@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
@@ -28,19 +28,31 @@ from app.models.enums import (
     ActionStatus,
     AuditStatus,
     AuditType,
+    ControlCategory,
+    ControlEffectiveness,
+    ControlStatus,
     Department,
     FindingSeverity,
     FindingStatus,
+    RootCauseCategory,
 )
 from app.modules.risk_monitoring import band_for_score, compute_risk
 from app.modules.risk_monitoring.engine import _completed_by
+from app.modules.risk_monitoring.rules import (
+    RECURRENCE_MIN_FINDINGS,
+    RECURRENCE_WINDOW_DAYS,
+)
 from app.schemas.audit_data import (
     ActionPlanListItem,
     ActionPlanListResponse,
     AuditListItem,
     AuditListResponse,
+    ControlListItem,
+    ControlListResponse,
     FindingListItem,
     FindingListResponse,
+    RecurringFindingCluster,
+    RecurringFindingsResponse,
 )
 from app.schemas.risk import RuleHitResponse
 
@@ -242,6 +254,42 @@ def _action_item(
     )
 
 
+def _control_item(
+    control: Control,
+    findings: list[Finding],
+    points: int,
+    as_of: date,
+) -> ControlListItem:
+    # Effectiveness is a current-state column. A test date after ``as_of`` is
+    # not yet known at that date, so it is withheld instead of going negative.
+    tested = control.last_tested_date
+    if tested is not None and tested > as_of:
+        tested = None
+    return ControlListItem(
+        control_ref=control.control_ref,
+        name=control.name,
+        description=control.description,
+        department=control.department,
+        category=control.category,
+        owner=control.owner,
+        frequency=control.frequency,
+        status=control.status,
+        effectiveness=control.effectiveness,
+        last_tested_date=tested,
+        days_since_tested=(as_of - tested).days if tested else None,
+        finding_count=len(findings),
+        open_finding_count=sum(
+            finding.status in UNRESOLVED_FINDING_STATUSES for finding in findings
+        ),
+        high_critical_finding_count=sum(
+            finding.severity in {FindingSeverity.HIGH, FindingSeverity.CRITICAL}
+            for finding in findings
+        ),
+        is_weak=points > 0,
+        rule_points=points,
+    )
+
+
 @router.get(
     "/audits",
     response_model=AuditListResponse,
@@ -286,6 +334,7 @@ def list_findings(
     status: FindingStatus | None = Query(default=None),
     department: Department | None = Query(default=None),
     audit_ref: str | None = Query(default=None, max_length=32),
+    control_ref: str | None = Query(default=None, max_length=32),
     rule_id: str | None = Query(default=None, max_length=64),
     search: str | None = Query(default=None, max_length=120),
     session: Session = Depends(get_db),
@@ -309,6 +358,8 @@ def list_findings(
         if department is not None and item.department is not department:
             continue
         if audit_ref is not None and item.audit_ref != audit_ref:
+            continue
+        if control_ref is not None and item.control_ref != control_ref:
             continue
         if rule_id is not None and rule_id not in item.rule_ids:
             continue
@@ -379,3 +430,149 @@ def list_actions(
 
     items.sort(key=lambda item: (item.due_date.toordinal(), item.action_id))
     return ActionPlanListResponse(as_of=as_of, total=len(items), items=items)
+
+
+@router.get(
+    "/controls",
+    response_model=ControlListResponse,
+    summary="Read-only control library with linked findings",
+)
+def list_controls(
+    as_of: date = Query(
+        default=settings.synthetic_data_reference_date,
+        description=AS_OF_DESCRIPTION,
+    ),
+    department: Department | None = Query(default=None),
+    category: ControlCategory | None = Query(default=None),
+    status: ControlStatus | None = Query(default=None),
+    effectiveness: ControlEffectiveness | None = Query(default=None),
+    weak: bool | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
+    session: Session = Depends(get_db),
+) -> ControlListResponse:
+    """Return controls, weakest first, then by number of linked findings.
+
+    ``is_weak`` and ``rule_points`` come from the R6 hits of the risk engine:
+    an active control that is ineffective or only partially effective. The
+    control library itself has no start date, so every control is listed at
+    every ``as_of``; only its linked findings are date-aware.
+    """
+    snapshot = _load_snapshot(session, as_of)
+    points_by_control = {
+        hit.control_ref: hit.points
+        for hit in compute_risk(session, as_of).hits
+        if hit.rule_id == "R6_weak_control"
+    }
+    findings_by_control: dict[int, list[Finding]] = defaultdict(list)
+    for finding in snapshot.findings_by_id.values():
+        if finding.control_id is not None:
+            findings_by_control[finding.control_id].append(finding)
+
+    items = []
+    for control in snapshot.controls_by_id.values():
+        item = _control_item(
+            control,
+            findings_by_control[control.id],
+            points_by_control.get(control.control_ref, 0),
+            as_of,
+        )
+        if department is not None and item.department is not department:
+            continue
+        if category is not None and item.category is not category:
+            continue
+        if status is not None and item.status is not status:
+            continue
+        if effectiveness is not None and item.effectiveness is not effectiveness:
+            continue
+        if weak is not None and item.is_weak is not weak:
+            continue
+        if not _contains(search, item.control_ref, item.name, item.owner):
+            continue
+        items.append(item)
+
+    items.sort(
+        key=lambda item: (-item.rule_points, -item.finding_count, item.control_ref)
+    )
+    return ControlListResponse(as_of=as_of, total=len(items), items=items)
+
+
+@router.get(
+    "/recurring-findings",
+    response_model=RecurringFindingsResponse,
+    summary="Rule 4 recurrence clusters with their member findings",
+)
+def list_recurring_findings(
+    as_of: date = Query(
+        default=settings.synthetic_data_reference_date,
+        description=AS_OF_DESCRIPTION,
+    ),
+    department: Department | None = Query(default=None),
+    root_cause: RootCauseCategory | None = Query(default=None),
+    session: Session = Depends(get_db),
+) -> RecurringFindingsResponse:
+    """Return clusters of findings sharing a department and root cause.
+
+    Membership and points are read from the R4 hits of the risk engine, so this
+    view can never disagree with the score. Largest clusters come first.
+    """
+    snapshot = _load_snapshot(session, as_of)
+    risk = compute_risk(session, as_of)
+    hits_by_finding = _finding_risk_index(risk)
+    findings_by_ref = {
+        finding.finding_ref: finding for finding in snapshot.findings_by_id.values()
+    }
+
+    items = []
+    for hit in risk.hits:
+        if hit.rule_id != "R4_repeated_findings":
+            continue
+        cause = RootCauseCategory(hit.evidence["root_cause_category"])
+        if department is not None and hit.department is not department:
+            continue
+        if root_cause is not None and cause is not root_cause:
+            continue
+        members = [
+            _finding_item(findings_by_ref[ref], snapshot, hits_by_finding)
+            for ref in hit.evidence["finding_refs"]
+            if ref in findings_by_ref
+        ]
+        if not members:
+            continue
+        members.sort(
+            key=lambda item: (-item.identified_date.toordinal(), item.finding_ref)
+        )
+        items.append(
+            RecurringFindingCluster(
+                department=hit.department,
+                root_cause_category=cause,
+                finding_count=len(members),
+                unresolved_count=sum(
+                    item.status in UNRESOLVED_FINDING_STATUSES for item in members
+                ),
+                high_critical_count=sum(
+                    item.severity in {FindingSeverity.HIGH, FindingSeverity.CRITICAL}
+                    for item in members
+                ),
+                audit_count=len({item.audit_ref for item in members}),
+                first_identified=members[-1].identified_date,
+                last_identified=members[0].identified_date,
+                rule_points=hit.points,
+                findings=members,
+            )
+        )
+
+    items.sort(
+        key=lambda item: (
+            -item.finding_count,
+            item.department.value,
+            item.root_cause_category.value,
+        )
+    )
+    return RecurringFindingsResponse(
+        as_of=as_of,
+        window_start=as_of - timedelta(days=RECURRENCE_WINDOW_DAYS - 1),
+        window_days=RECURRENCE_WINDOW_DAYS,
+        min_findings=RECURRENCE_MIN_FINDINGS,
+        total=len(items),
+        items=items,
+    )
