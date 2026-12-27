@@ -10,6 +10,9 @@ Normalization is robust and department-relative:
   deviation (MAD) of the audit's department;
 * if a department has fewer than ``MIN_PEER_AUDITS`` audits, or its MAD is
   zero, the global distribution is used instead;
+* if the global MAD is also zero, the mean absolute deviation is used. Sparse
+  counts such as blocked actions are zero for most audits, so without this
+  fallback the features would carry no signal at all;
 * normalized inputs are clipped to ``[-CLIP_LIMIT, CLIP_LIMIT]`` before fitting
   so a single extreme value cannot dominate the forest; explanations report the
   unclipped deviation.
@@ -44,6 +47,9 @@ N_JOBS: Final[int] = 1
 
 #: Robust z-score constant, ``0.6745 = 1 / 1.4826``.
 ROBUST_Z_CONSTANT: Final[float] = 0.6745
+
+#: Mean absolute deviation constant, ``sqrt(pi / 2)``. Used only when MAD is zero.
+MEAN_AD_CONSTANT: Final[float] = 1.253314
 
 #: Normalized inputs are clipped for model stability only.
 CLIP_LIMIT: Final[float] = 5.0
@@ -119,6 +125,21 @@ def _robust_z(values: pd.Series, median: float, mad: float) -> pd.Series:
     return ROBUST_Z_CONSTANT * (values - median) / mad
 
 
+def _global_z(values: pd.Series, median: float, mad: float) -> pd.Series:
+    """Return the global robust z-score, tolerating a zero MAD.
+
+    MAD is zero when more than half the values are identical. The mean absolute
+    deviation still separates the remaining values; a constant feature stays at
+    zero.
+    """
+    if mad > 0:
+        return _robust_z(values, median, mad)
+    mean_ad = float((values - median).abs().mean())
+    if mean_ad <= 0:
+        return pd.Series(0.0, index=values.index)
+    return (values - median) / (MEAN_AD_CONSTANT * mean_ad)
+
+
 def normalize_features(
     features: pd.DataFrame,
     *,
@@ -161,7 +182,7 @@ def normalize_features(
         global_mad = float((values - global_median).abs().median())
 
         peer_medians[feature] = global_median
-        z_scores[feature] = _robust_z(values, global_median, global_mad)
+        z_scores[feature] = _global_z(values, global_median, global_mad)
 
         for _, group in features.groupby("department", sort=True):
             group_values = group[feature].astype(float)
