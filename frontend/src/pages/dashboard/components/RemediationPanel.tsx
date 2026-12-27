@@ -2,6 +2,7 @@ import type { ApiError } from "../../../api/client";
 import type { ActionPlanListItem } from "../../../api/types";
 import { Badge } from "../../../components/ui/Badge";
 import { DistributionBar } from "../../../components/ui/DistributionBar";
+import { StatTile } from "../../../components/ui/StatTile";
 import { formatCount, formatDate, formatNumber } from "../../../lib/format";
 import { actionStatusLabels, findingSeverityLabels } from "../../../lib/labels";
 import { findingSeverityTones } from "../../../lib/severity";
@@ -65,7 +66,7 @@ export function RemediationPanel({
         <div className="grid gap-6 lg:grid-cols-2">
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <p className="text-3xl font-semibold tabular-nums text-slate-950">
+              <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-slate-950">
                 {formatNumber(total)}
               </p>
               <p className="text-sm text-slate-500">
@@ -81,49 +82,53 @@ export function RemediationPanel({
             />
 
             <dl className="mt-5 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-              <div className="rounded-md bg-red-50 px-3 py-2">
-                <dt className="text-xs text-red-800">Overdue</dt>
-                <dd className="mt-0.5 text-lg font-semibold tabular-nums text-red-900">
-                  {formatNumber(summary.overdue)}
-                </dd>
-              </div>
-              <div className="rounded-md bg-slate-50 px-3 py-2">
-                <dt className="text-xs text-slate-500">Blocked</dt>
-                <dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">
-                  {formatNumber(summary.blocked)}
-                </dd>
-              </div>
+              <StatTile
+                label="Overdue"
+                value={formatNumber(summary.overdue)}
+                detail="API overdue state at this date"
+                tone={summary.overdue > 0 ? "critical" : "default"}
+              />
+              <StatTile
+                label="Blocked"
+                value={formatNumber(summary.blocked)}
+                detail="Blocked, not completed actions"
+                tone={summary.blocked > 0 ? "warning" : "default"}
+              />
             </dl>
           </div>
 
           <div className="lg:border-l lg:border-slate-100 lg:pl-6">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
               Most overdue
             </h3>
 
             {overdue.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-sm text-slate-500">
                 No overdue actions at this date.
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-slate-100">
+              <ul className="mt-2 space-y-2">
                 {overdue.map((action) => (
-                  <li key={action.action_id} className="py-2.5 first:pt-0 last:pb-0">
+                  <li
+                    key={action.action_id}
+                    className="rounded-xl border border-slate-200/70 bg-white p-3 transition-shadow hover:shadow-md"
+                  >
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone="critical">
+                      <Badge tone="critical" dot>
                         {formatCount(action.days_overdue, "day")} overdue
                       </Badge>
                       <Badge tone={findingSeverityTones[action.finding_severity]}>
                         {findingSeverityLabels[action.finding_severity]}
                       </Badge>
+                      <span className="ml-auto text-[10px] text-slate-500">
+                        {action.assigned_owner} · due{" "}
+                        {formatDate(action.due_date)}
+                      </span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-slate-900">
+                    <p className="mt-1.5 text-sm font-medium leading-snug text-slate-900">
                       {action.action_description}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {action.assigned_owner} · due {formatDate(action.due_date)}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 truncate text-[11px] text-slate-500">
                       {action.finding_ref} · {action.finding_title}
                     </p>
                   </li>

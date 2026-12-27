@@ -11,6 +11,7 @@ import {
   departmentLabels,
   deviationDirectionLabel,
 } from "../../../lib/labels";
+import { cx } from "../../../lib/cx";
 import { selectTopAnomalies } from "../dashboardData";
 import { DashboardSection } from "./DashboardSection";
 import { PanelLink } from "./PanelLink";
@@ -51,7 +52,7 @@ export function AnomalyWatchPanel({
       {data && (
         <>
           <div className="flex flex-wrap items-baseline gap-2">
-            <p className="text-3xl font-semibold tabular-nums text-slate-950">
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-slate-950">
               {formatNumber(data.flagged)}
             </p>
             <p className="text-sm text-slate-500">
@@ -59,54 +60,77 @@ export function AnomalyWatchPanel({
             </p>
           </div>
 
-          <p className="mt-2 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-relaxed text-sky-900">
+          <p className="mt-3 rounded-xl border border-sky-200/80 bg-gradient-to-r from-sky-50 to-cyan-50/60 px-3 py-2 text-xs leading-relaxed text-sky-900">
             {data.disclaimer}
           </p>
 
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-3 space-y-1.5">
             {topAudits.map((audit, index) => {
               const deviation = audit.deviations[0];
 
               return (
-                <li key={audit.audit_ref} className="py-3 first:pt-0 last:pb-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                        #{index + 1} {audit.audit_ref}
-                      </p>
-                      <p
-                        className="truncate text-sm font-medium text-slate-900"
-                        title={audit.audit_title}
-                      >
-                        {audit.audit_title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {departmentLabels[audit.department]}
-                      </p>
+                <li
+                  key={audit.audit_ref}
+                  className="group flex items-start gap-3 rounded-xl border border-transparent px-2 py-2.5 transition-colors hover:border-slate-200/80 hover:bg-slate-50/70"
+                >
+                  <span
+                    className={cx(
+                      "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[11px] font-semibold ring-1 ring-inset",
+                      index === 0
+                        ? "bg-gradient-to-br from-amber-100 to-orange-100 text-amber-800 ring-amber-200"
+                        : "bg-slate-50 text-slate-500 ring-slate-200",
+                    )}
+                    aria-hidden="true"
+                  >
+                    #{index + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] text-slate-500">
+                          {audit.audit_ref}
+                        </p>
+                        <p
+                          className="truncate text-sm font-medium text-slate-900"
+                          title={audit.audit_title}
+                        >
+                          {audit.audit_title}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {departmentLabels[audit.department]}
+                        </p>
+                      </div>
+                      <Badge tone={audit.is_anomaly ? "warning" : "neutral"} dot>
+                        {audit.is_anomaly ? "Flagged" : "Ranked"}
+                      </Badge>
                     </div>
-                    <Badge tone={audit.is_anomaly ? "warning" : "neutral"} dot>
-                      {audit.is_anomaly ? "Flagged" : "Ranked"}
-                    </Badge>
-                  </div>
 
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-                    <span>Score {formatDecimal(audit.anomaly_score, 3)}</span>
-                    <span>
-                      Percentile {formatPercent(audit.score_percentile)}
-                    </span>
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                      <span>
+                        Score{" "}
+                        <span className="font-medium tabular-nums text-slate-700">
+                          {formatDecimal(audit.anomaly_score, 3)}
+                        </span>
+                      </span>
+                      <span>
+                        Percentile{" "}
+                        <span className="font-medium tabular-nums text-slate-700">
+                          {formatPercent(audit.score_percentile)}
+                        </span>
+                      </span>
+                      <span className="min-w-0 truncate">
+                        {deviation
+                          ? `${anomalyFeatureLabel(deviation.feature)} ${deviationDirectionLabel(deviation.direction)}`
+                          : "No material peer deviation"}
+                      </span>
+                    </div>
                   </div>
-
-                  <p className="mt-1 text-xs text-slate-500">
-                    {deviation
-                      ? `${anomalyFeatureLabel(deviation.feature)} ${deviationDirectionLabel(deviation.direction)}`
-                      : "No material peer deviation reported"}
-                  </p>
                 </li>
               );
             })}
           </ul>
 
-          <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-500">
+          <p className="mt-3 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-500">
             Detector: {data.detector.method}, contamination{" "}
             {formatPercent(data.detector.contamination * 100, 0)}. An unusual
             audit is not necessarily a risky or fraudulent one.

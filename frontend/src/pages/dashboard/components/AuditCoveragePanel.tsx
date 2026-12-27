@@ -1,6 +1,8 @@
 import type { ApiError } from "../../../api/client";
 import type { AuditListItem } from "../../../api/types";
+import { Badge } from "../../../components/ui/Badge";
 import { DistributionBar } from "../../../components/ui/DistributionBar";
+import { StatTile } from "../../../components/ui/StatTile";
 import { formatCount, formatNumber } from "../../../lib/format";
 import { auditStatusLabels } from "../../../lib/labels";
 import { auditStatusTones } from "../../../lib/statusTones";
@@ -59,13 +61,13 @@ export function AuditCoveragePanel({
     >
       {data && total !== null && counts && (
         <>
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-3xl font-semibold tabular-nums text-slate-950">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-slate-950">
               {formatNumber(total)}
             </p>
-            <p className="text-sm text-slate-500">
+            <Badge tone="warning" dot>
               {formatCount(counts.in_progress, "audit")} in progress
-            </p>
+            </Badge>
           </div>
 
           <DistributionBar
@@ -76,18 +78,19 @@ export function AuditCoveragePanel({
           />
 
           <dl className="mt-5 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-            <div className="rounded-md bg-slate-50 px-3 py-2">
-              <dt className="text-xs text-slate-500">With open findings</dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">
-                {formatNumber(countAuditsWithOpenFindings(data))}
-              </dd>
-            </div>
-            <div className="rounded-md bg-slate-50 px-3 py-2">
-              <dt className="text-xs text-slate-500">With overdue actions</dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">
-                {formatNumber(countAuditsWithOverdueActions(data))}
-              </dd>
-            </div>
+            <StatTile
+              label="With open findings"
+              value={formatNumber(countAuditsWithOpenFindings(data))}
+              detail="Any finding still open or in progress"
+            />
+            <StatTile
+              label="With overdue actions"
+              value={formatNumber(countAuditsWithOverdueActions(data))}
+              detail="At least one action past its API due date"
+              tone={
+                countAuditsWithOverdueActions(data) > 0 ? "critical" : "default"
+              }
+            />
           </dl>
         </>
       )}

@@ -65,7 +65,7 @@ export function FindingsOverviewPanel({
       {data && total !== null && counts && (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-3xl font-semibold tabular-nums text-slate-950">
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-slate-950">
               {formatNumber(total)}
             </p>
             <p className="text-sm text-slate-500">
@@ -81,7 +81,7 @@ export function FindingsOverviewPanel({
           />
 
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
               Latest identified
             </h3>
             <ul className="mt-2 divide-y divide-slate-100">
@@ -91,7 +91,7 @@ export function FindingsOverviewPanel({
                     <Badge tone={findingSeverityTones[finding.severity]}>
                       {findingSeverityLabels[finding.severity]}
                     </Badge>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-[10px] text-slate-500">
                       {finding.finding_ref}
                     </span>
                     <Badge tone={findingStatusTones[finding.status]}>
@@ -104,7 +104,7 @@ export function FindingsOverviewPanel({
                   >
                     {finding.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-500">
                     {formatDate(finding.identified_date)} ·{" "}
                     {finding.audit_ref}
                   </p>
