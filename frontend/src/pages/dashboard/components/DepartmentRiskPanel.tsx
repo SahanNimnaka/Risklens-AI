@@ -15,6 +15,8 @@ import { formatNumber } from "../../../lib/format";
 import {
   chartAxisColor,
   chartGridColor,
+  chartTooltipLabelStyle,
+  chartTooltipStyle,
   riskBandChartColors,
 } from "../../../lib/chartColors";
 import { departmentLabels } from "../../../lib/labels";
@@ -86,28 +88,64 @@ export function DepartmentRiskPanel({
           <BarChart
             data={chartData}
             layout="vertical"
-            margin={{ top: 4, right: 28, bottom: 4, left: 4 }}
+            margin={{ top: 4, right: 30, bottom: 4, left: 4 }}
           >
+            <defs>
+              {BAND_ORDER.map((band) => (
+                <linearGradient
+                  key={band}
+                  id={`department-fill-${band}`}
+                  x1="0"
+                  y1="0"
+                  x2="1"
+                  y2="0"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor={riskBandChartColors[band]}
+                    stopOpacity={0.55}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={riskBandChartColors[band]}
+                    stopOpacity={1}
+                  />
+                </linearGradient>
+              ))}
+            </defs>
             <CartesianGrid horizontal={false} stroke={chartGridColor} />
             <XAxis
               type="number"
               tickFormatter={(value: number) => formatNumber(value)}
               stroke={chartAxisColor}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
             />
             <YAxis
               type="category"
               dataKey="label"
               width={112}
               stroke={chartAxisColor}
-              tick={{ fontSize: 12 }}
+              tick={{ fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
             />
-            <Tooltip />
-            <Bar dataKey="score" name="Risk score" barSize={16} radius={[0, 4, 4, 0]}>
+            <Tooltip
+              cursor={{ fill: "rgba(6, 182, 212, 0.06)" }}
+              contentStyle={chartTooltipStyle}
+              labelStyle={chartTooltipLabelStyle}
+            />
+            <Bar
+              dataKey="score"
+              name="Risk score"
+              barSize={16}
+              radius={[0, 6, 6, 0]}
+            >
               {chartData.map((row) => (
                 <Cell
                   key={row.department}
-                  fill={riskBandChartColors[row.band]}
+                  fill={`url(#department-fill-${row.band})`}
                 />
               ))}
             </Bar>
@@ -115,7 +153,7 @@ export function DepartmentRiskPanel({
         </ResponsiveContainer>
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-500">
         {presentBands.map((band) => (
           <li key={band} className="flex items-center gap-1.5">
             <span

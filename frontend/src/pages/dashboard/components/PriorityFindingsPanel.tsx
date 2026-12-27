@@ -1,15 +1,14 @@
 import type { ApiError } from "../../../api/client";
 import type { FindingListItem } from "../../../api/types";
 import { Badge } from "../../../components/ui/Badge";
+import { severityChartColors } from "../../../lib/chartColors";
 import { formatDate, formatNumber } from "../../../lib/format";
 import {
   departmentLabels,
   findingSeverityLabels,
   findingStatusLabels,
 } from "../../../lib/labels";
-import {
-  findingSeverityTones,
-} from "../../../lib/severity";
+import { findingSeverityTones } from "../../../lib/severity";
 import { findingStatusTones } from "../../../lib/statusTones";
 import { selectPriorityFindings } from "../dashboardData";
 import { DashboardSection } from "./DashboardSection";
@@ -48,25 +47,29 @@ export function PriorityFindingsPanel({
       emptyDescription="Unresolved high and critical findings identified by the selected date will appear here."
       skeletonRows={5}
     >
-      <ol className="divide-y divide-slate-100">
+      <ol className="space-y-2">
         {priorityFindings.map((finding) => (
-          <li key={finding.finding_ref} className="py-3 first:pt-0 last:pb-0">
+          <li
+            key={finding.finding_ref}
+            className="rounded-xl border border-slate-200/70 border-l-4 bg-white p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            style={{ borderLeftColor: severityChartColors[finding.severity] }}
+          >
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={findingSeverityTones[finding.severity]}>
+              <Badge tone={findingSeverityTones[finding.severity]} dot>
                 {findingSeverityLabels[finding.severity]}
               </Badge>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[10px] text-slate-500">
                 {finding.finding_ref}
               </span>
               <Badge tone={findingStatusTones[finding.status]}>
                 {findingStatusLabels[finding.status]}
               </Badge>
-              <span className="ml-auto text-xs text-slate-500">
-                Direct score {formatNumber(finding.risk_score)}
+              <span className="ml-auto rounded-md bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-slate-600 ring-1 ring-inset ring-slate-200/70">
+                {formatNumber(finding.risk_score)} pts
               </span>
             </div>
 
-            <p className="mt-1.5 text-sm font-medium text-slate-900">
+            <p className="mt-1.5 text-sm font-medium leading-snug text-slate-900">
               {finding.title}
             </p>
             <p
@@ -75,7 +78,7 @@ export function PriorityFindingsPanel({
             >
               {finding.audit_ref} · {finding.audit_title}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-[11px] text-slate-500">
               {departmentLabels[finding.department]} · identified{" "}
               {formatDate(finding.identified_date)}
             </p>

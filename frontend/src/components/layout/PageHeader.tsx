@@ -14,18 +14,26 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="relative mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-600">
-            {eyebrow}
-          </p>
+          <div className="flex items-center gap-2">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-accent-500 shadow-[0_0_0_4px_rgba(6,182,212,0.14)]"
+              aria-hidden="true"
+            />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-700">
+              {eyebrow}
+            </p>
+          </div>
         )}
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+        <h1 className="text-balance mt-2 text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[2rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">{description}</p>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
+            {description}
+          </p>
         )}
       </div>
       {actions && (

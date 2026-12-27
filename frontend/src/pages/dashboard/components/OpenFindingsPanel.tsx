@@ -13,7 +13,13 @@ import {
 import type { ApiError } from "../../../api/client";
 import type { FindingSeverity, OpenFindingCounts } from "../../../api/types";
 import { Badge } from "../../../components/ui/Badge";
-import { severityChartColors } from "../../../lib/chartColors";
+import {
+  chartAxisColor,
+  chartGridColor,
+  chartTooltipLabelStyle,
+  chartTooltipStyle,
+  severityChartColors,
+} from "../../../lib/chartColors";
 import { formatNumber } from "../../../lib/format";
 import { findingSeverityLabels } from "../../../lib/labels";
 import { DashboardSection } from "./DashboardSection";
@@ -39,7 +45,6 @@ export function OpenFindingsPanel({
     severity,
     label: findingSeverityLabels[severity],
     value: data?.[severity] ?? 0,
-    fill: severityChartColors[severity],
   }));
   const summary = chartData
     .map((row) => `${row.label} ${formatNumber(row.value)}`)
@@ -61,44 +66,89 @@ export function OpenFindingsPanel({
       {data && (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-3xl font-semibold tabular-nums text-slate-950">
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-slate-950">
               {formatNumber(data.total)}
             </p>
-            <Badge tone="critical">{formatNumber(data.critical)} critical</Badge>
+            <Badge tone="critical" dot>
+              {formatNumber(data.critical)} critical
+            </Badge>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500">
             Resolved and accepted findings are excluded.
           </p>
 
           <div
             role="img"
             aria-label={`Unresolved findings by severity: ${summary}.`}
-            className="mt-4 h-56 w-full"
+            className="mt-3 h-56 w-full"
           >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 20, right: 8, bottom: 4, left: 0 }}>
-                <CartesianGrid vertical={false} stroke="#e2e8f0" />
+              <BarChart
+                data={chartData}
+                margin={{ top: 22, right: 8, bottom: 4, left: 0 }}
+              >
+                <defs>
+                  {SEVERITIES.map((severity) => (
+                    <linearGradient
+                      key={severity}
+                      id={`severity-fill-${severity}`}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor={severityChartColors[severity]}
+                        stopOpacity={0.95}
+                      />
+                      <stop
+                        offset="100%"
+                        stopColor={severityChartColors[severity]}
+                        stopOpacity={0.55}
+                      />
+                    </linearGradient>
+                  ))}
+                </defs>
+                <CartesianGrid vertical={false} stroke={chartGridColor} />
                 <XAxis
                   dataKey="label"
-                  stroke="#64748b"
-                  tick={{ fontSize: 12 }}
+                  stroke={chartAxisColor}
+                  tick={{ fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
                   interval={0}
                 />
                 <YAxis
                   allowDecimals={false}
-                  stroke="#64748b"
-                  tick={{ fontSize: 12 }}
+                  stroke={chartAxisColor}
+                  tick={{ fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
                   width={32}
                 />
-                <Tooltip />
-                <Bar dataKey="value" name="Findings" radius={[4, 4, 0, 0]} maxBarSize={56}>
+                <Tooltip
+                  cursor={{ fill: "rgba(6, 182, 212, 0.06)" }}
+                  contentStyle={chartTooltipStyle}
+                  labelStyle={chartTooltipLabelStyle}
+                />
+                <Bar
+                  dataKey="value"
+                  name="Findings"
+                  radius={[6, 6, 0, 0]}
+                  maxBarSize={58}
+                >
                   {chartData.map((row) => (
-                    <Cell key={row.severity} fill={row.fill} />
+                    <Cell
+                      key={row.severity}
+                      fill={`url(#severity-fill-${row.severity})`}
+                    />
                   ))}
                   <LabelList
                     dataKey="value"
                     position="top"
-                    fontSize={12}
+                    fontSize={11}
+                    fontWeight={600}
                     fill="#334155"
                   />
                 </Bar>

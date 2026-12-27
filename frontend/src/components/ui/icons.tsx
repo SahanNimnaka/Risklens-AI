@@ -22,6 +22,82 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
   );
 }
 
+/**
+ * Product mark for the sidebar and favicon. Drawn separately from the line
+ * icon set because it uses the brand gradient and a filled tile.
+ */
+export function BrandMark({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      role="img"
+      aria-label="RiskLens AI"
+      className={className}
+    >
+      <defs>
+        <linearGradient
+          id="risklens-brand"
+          x1="8"
+          y1="6"
+          x2="56"
+          y2="58"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#67e8f9" />
+          <stop offset="0.46" stopColor="#06b6d4" />
+          <stop offset="1" stopColor="#4f46e5" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="17" fill="url(#risklens-brand)" />
+      <circle
+        cx="30"
+        cy="30"
+        r="11"
+        fill="none"
+        stroke="white"
+        strokeWidth="3"
+        opacity="0.95"
+      />
+      <path
+        d="M38 38 46 46"
+        stroke="white"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M25 30h10M30 25v10"
+        stroke="#050f1d"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity="0.72"
+      />
+    </svg>
+  );
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </Icon>
+  );
+}
+
+export function SparkIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+      <path d="m18.5 15 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z" />
+    </Icon>
+  );
+}
+
 export function DashboardIcon(props: IconProps) {
   return (
     <Icon {...props}>

@@ -21,3 +21,18 @@ export const riskBandChartColors: Record<RiskBand, string> = {
 
 export const chartAxisColor = "#64748b";
 export const chartGridColor = "#e2e8f0";
+
+/** Shared Recharts tooltip chrome so every chart looks like one system. */
+export const chartTooltipStyle = {
+  borderRadius: "0.75rem",
+  border: "1px solid #e2e8f0",
+  boxShadow: "0 18px 40px -22px rgba(15, 23, 42, 0.35)",
+  fontSize: "12px",
+  padding: "0.55rem 0.7rem",
+} as const;
+
+export const chartTooltipLabelStyle = {
+  color: "#0f172a",
+  fontWeight: 600,
+  marginBottom: "0.15rem",
+} as const;
