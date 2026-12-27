@@ -136,3 +136,29 @@ class ControlListResponse(BaseModel):
     as_of: date
     total: int
     items: list[ControlListItem]
+
+
+class RecurringFindingCluster(BaseModel):
+    """Findings in one department that share a root cause (Rule 4)."""
+
+    department: Department
+    root_cause_category: RootCauseCategory
+    finding_count: int
+    unresolved_count: int
+    high_critical_count: int
+    audit_count: int
+    first_identified: date
+    last_identified: date
+    rule_points: int
+    findings: list[FindingListItem]
+
+
+class RecurringFindingsResponse(BaseModel):
+    """Every recurrence cluster in the lookback window ending at as_of."""
+
+    as_of: date
+    window_start: date
+    window_days: int
+    min_findings: int
+    total: int
+    items: list[RecurringFindingCluster]
