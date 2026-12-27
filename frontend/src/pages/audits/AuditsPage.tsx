@@ -21,7 +21,13 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { ErrorState } from "../../components/ui/ErrorState";
 import { Input } from "../../components/ui/Input";
 import { LoadingState } from "../../components/ui/LoadingState";
+import {
+  PartialDataNotice,
+  RegisterFootnote,
+  RegisterStatus,
+} from "../../components/ui/RegisterChrome";
 import { Select } from "../../components/ui/Select";
+import { TableRowAction } from "../../components/ui/TableRowAction";
 import { useApiQuery } from "../../hooks/useApiQuery";
 import { useAsOf } from "../../hooks/useAsOf";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
@@ -252,17 +258,10 @@ export function AuditsPage() {
       header: <span className="sr-only">Details</span>,
       align: "right",
       render: (audit) => (
-        <button
-          type="button"
-          aria-label={`View details for ${audit.audit_ref}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            setSelected(audit);
-          }}
-          className="rounded-sm text-xs font-medium text-accent-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2"
-        >
-          View
-        </button>
+        <TableRowAction
+          ariaLabel={`View details for ${audit.audit_ref}`}
+          onClick={() => setSelected(audit)}
+        />
       ),
     },
   ];
@@ -319,10 +318,10 @@ export function AuditsPage() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-xs text-slate-600"
+          <RegisterStatus
+            state={
+              query.loading ? "loading" : query.error ? "error" : "ready"
+            }
           >
             {query.loading
               ? "Updating register…"
@@ -337,7 +336,7 @@ export function AuditsPage() {
                         data.total === 1 ? "audit matches" : "audits match"
                       } the current filters.`
                   : "No register data loaded yet."}
-          </p>
+          </RegisterStatus>
           {hasActiveFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
               Clear filters
@@ -396,16 +395,12 @@ export function AuditsPage() {
           ) : (
             <>
               {partial && (
-                <div
-                  role="status"
-                  className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900"
-                >
-                  <span className="font-semibold">Partial data.</span> The API
-                  reports {formatNumber(data.total)} matching audits but returned{" "}
-                  {formatNumber(data.items.length)}{" "}
+                <PartialDataNotice>
+                  The API reports {formatNumber(data.total)} matching audits but
+                  returned {formatNumber(data.items.length)}{" "}
                   {data.items.length === 1 ? "row" : "rows"}. The register and
                   its totals cover the returned rows.
-                </div>
+                </PartialDataNotice>
               )}
               <DataTable
                 columns={columns}
@@ -424,11 +419,11 @@ export function AuditsPage() {
         </div>
       </Card>
 
-      <p className="mt-6 max-w-4xl text-xs leading-relaxed text-slate-600">
+      <RegisterFootnote>
         Synthetic data only. Finding, action and overdue counts are calculated by
         the API at the selected evaluation date; the register does not
         recalculate them.
-      </p>
+      </RegisterFootnote>
 
       <Drawer
         open={selected !== null}
