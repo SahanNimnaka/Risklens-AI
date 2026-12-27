@@ -68,6 +68,7 @@ export function FindingsPage() {
   // shared as-of control. The remaining filters are URL-backed too, so a
   // reload or browser back/forward restores the same register view.
   const auditRef = readSearchParam(searchParams, "audit_ref", 32);
+  const controlRef = readSearchParam(searchParams, "control_ref", 32);
   const ruleId = readSearchParam(searchParams, "rule_id", 64);
   const search = readSearchParam(searchParams, "search", 120);
   const severityParam = readSearchParam(searchParams, "severity");
@@ -132,20 +133,45 @@ export function FindingsPage() {
         department,
         search,
         auditRef,
+        controlRef,
         ruleId,
       }),
-    [asOf, severity, status, department, search, auditRef, ruleId],
+    [
+      asOf,
+      severity,
+      status,
+      department,
+      search,
+      auditRef,
+      controlRef,
+      ruleId,
+    ],
   );
 
   // A newly filtered or re-dated register should not leave an unrelated detail
   // panel open over the table.
   useEffect(() => {
     setSelected(null);
-  }, [asOf, severity, status, department, search, auditRef, ruleId]);
+  }, [
+    asOf,
+    severity,
+    status,
+    department,
+    search,
+    auditRef,
+    controlRef,
+    ruleId,
+  ]);
 
   const data = query.data;
   const hasActiveFilters = Boolean(
-    severity || status || department || search || auditRef || ruleId,
+    severity ||
+      status ||
+      department ||
+      search ||
+      auditRef ||
+      controlRef ||
+      ruleId,
   );
 
   const rows = useMemo(
@@ -164,6 +190,7 @@ export function FindingsPage() {
       status: "",
       department: "",
       audit_ref: "",
+      control_ref: "",
       rule_id: "",
       search: "",
     });
@@ -364,6 +391,12 @@ export function FindingsPage() {
               <Badge tone="info">
                 Audit filter:{" "}
                 <span className="ml-1 font-mono text-[10px]">{auditRef}</span>
+              </Badge>
+            )}
+            {controlRef && (
+              <Badge tone="info">
+                Control filter:{" "}
+                <span className="ml-1 font-mono text-[10px]">{controlRef}</span>
               </Badge>
             )}
             {ruleId && (
