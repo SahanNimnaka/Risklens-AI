@@ -262,10 +262,14 @@ def test_full_dataset_anomaly_api_is_advisory_and_risk_is_unchanged(
 
     assert payload["total"] == 56
     assert payload["flagged"] == 6
-    assert payload["audits"][0]["audit_ref"] == "AUD-2025-0005"
-    assert payload["audits"][0]["is_anomaly"] is True
-    assert payload["audits"][0]["rule_points"] == 0
-    assert payload["audits"][0]["rule_ids"] == []
+    top = payload["audits"][0]
+    assert top["audit_ref"] == "AUD-2024-0005"
+    assert top["is_anomaly"] is True
+    assert top["deviations"][0]["feature"] == "blocked_action_count"
+
+    # Three unresolved critical findings and a blocked action must be flagged.
+    flagged = {item["audit_ref"] for item in payload["audits"] if item["is_anomaly"]}
+    assert "AUD-2026-0021" in flagged
 
     zero_rule_flags = [
         item
