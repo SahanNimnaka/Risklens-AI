@@ -49,9 +49,9 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-200 text-sm">
+      <table className="min-w-full divide-y divide-slate-200/80 text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-slate-50">
+        <thead className="bg-slate-50/90 backdrop-blur">
           <tr>
             {columns.map((column) => {
               const sorted =
@@ -71,7 +71,7 @@ export function DataTable<T>({
                   scope="col"
                   aria-sort={ariaSort}
                   className={cx(
-                    "sticky top-0 z-10 whitespace-nowrap bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500",
+                    "sticky top-0 z-10 whitespace-nowrap bg-slate-50/90 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 backdrop-blur",
                     alignClasses[column.align ?? "left"],
                     column.headerClassName,
                   )}
@@ -81,7 +81,7 @@ export function DataTable<T>({
                       type="button"
                       onClick={() => sort.onSort(column.key)}
                       className={cx(
-                        "inline-flex items-center gap-1.5 rounded-sm font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2",
+                        "inline-flex items-center gap-1.5 rounded-md font-semibold uppercase tracking-[0.14em] text-slate-500 transition-colors hover:text-accent-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2",
                         (column.align ?? "left") === "right" && "justify-end",
                       )}
                     >
@@ -89,7 +89,7 @@ export function DataTable<T>({
                       <span
                         aria-hidden="true"
                         className={cx(
-                          "text-[10px]",
+                          "text-[9px]",
                           sorted ? "text-accent-600" : "text-slate-300",
                         )}
                       >
@@ -108,12 +108,12 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-slate-100/80 bg-white">
           {rows.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-10 text-center text-sm text-slate-500"
+                className="px-4 py-12 text-center text-sm text-slate-500"
               >
                 {emptyMessage}
               </td>
@@ -138,9 +138,9 @@ export function DataTable<T>({
                       : undefined
                   }
                   className={cx(
-                    "transition-colors",
+                    "transition-colors duration-150",
                     interactive &&
-                      "cursor-pointer hover:bg-slate-50 focus-visible:bg-slate-50",
+                      "cursor-pointer hover:bg-accent-50/40 focus-visible:bg-accent-50/60 focus-visible:outline-none",
                     rowClassName?.(row),
                   )}
                 >

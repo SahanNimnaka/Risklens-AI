@@ -43,25 +43,28 @@ export function DistributionBar({
       <div
         role="img"
         aria-label={ariaLabel}
-        className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+        className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/60"
       >
         {segments
           .filter((segment) => segment.value > 0)
           .map((segment) => (
             <span
               key={segment.key}
-              className={cx("h-full", toneClasses[segment.tone])}
+              className={cx(
+                "h-full transition-[width] duration-500 ease-out first:rounded-l-full last:rounded-r-full",
+                toneClasses[segment.tone],
+              )}
               style={{
                 width: `${(segment.value / Math.max(resolvedTotal, 1)) * 100}%`,
               }}
             />
           ))}
       </div>
-      <ul className="mt-3 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-x-5 gap-y-1 sm:grid-cols-2">
         {segments.map((segment) => (
           <li
             key={segment.key}
-            className="flex items-center justify-between gap-3 text-xs"
+            className="flex items-center justify-between gap-3 rounded-lg px-1.5 py-1 text-xs transition-colors hover:bg-slate-50"
           >
             <span className="flex min-w-0 items-center gap-2 text-slate-600">
               <span
@@ -73,8 +76,16 @@ export function DistributionBar({
               />
               <span className="truncate">{segment.label}</span>
             </span>
-            <span className="font-medium tabular-nums text-slate-900">
-              {formatNumber(segment.value)}
+            <span className="flex shrink-0 items-baseline gap-1.5">
+              <span className="font-semibold tabular-nums text-slate-900">
+                {formatNumber(segment.value)}
+              </span>
+              <span className="text-[10px] tabular-nums text-slate-500">
+                {Math.round(
+                  (segment.value / Math.max(resolvedTotal, 1)) * 100,
+                )}
+                %
+              </span>
             </span>
           </li>
         ))}

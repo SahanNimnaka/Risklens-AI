@@ -24,18 +24,30 @@ export function Card({
   return (
     <section
       className={cx(
-        "overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm",
+        "group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-card transition-shadow duration-300 hover:shadow-card-hover",
         className,
       )}
     >
       {hasHeader && (
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div className="relative flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/90 via-white to-white px-5 py-4">
+          <span
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-accent-400/70 via-indigo-400/25 to-transparent"
+            aria-hidden="true"
+          />
           <div className="min-w-0">
             {title && (
-              <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <span
+                  className="h-3.5 w-1 shrink-0 rounded-full bg-gradient-to-b from-accent-400 to-indigo-500"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">{title}</span>
+              </h2>
             )}
             {description && (
-              <p className="mt-1 text-sm text-slate-500">{description}</p>
+              <p className="mt-1 pl-3 text-xs leading-relaxed text-slate-500">
+                {description}
+              </p>
             )}
           </div>
           {actions && (

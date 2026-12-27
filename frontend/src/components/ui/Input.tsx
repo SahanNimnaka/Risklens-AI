@@ -30,7 +30,7 @@ export function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium text-slate-700"
+          className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-600"
         >
           {label}
         </label>
@@ -40,10 +40,10 @@ export function Input({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cx(
-          "block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-50",
+          "block w-full rounded-xl border bg-white/90 px-3 py-2 text-sm text-slate-900 shadow-sm transition-all placeholder:text-slate-400 hover:border-slate-300 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-slate-50",
           error
-            ? "border-red-300 focus:border-red-400 focus:ring-red-200"
-            : "border-slate-300 focus:border-accent-500 focus:ring-accent-500/20",
+            ? "border-red-300 focus:border-red-400 focus:ring-red-200/50"
+            : "border-slate-200 focus:border-accent-400 focus:ring-accent-400/15",
           className,
         )}
         {...props}

@@ -11,12 +11,12 @@ export type BadgeTone =
   | "critical";
 
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: "border-slate-200 bg-slate-50 text-slate-700",
-  info: "border-sky-200 bg-sky-50 text-sky-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-900",
-  danger: "border-orange-200 bg-orange-50 text-orange-900",
-  critical: "border-red-200 bg-red-50 text-red-800",
+  neutral: "border-slate-200 bg-slate-50 text-slate-600",
+  info: "border-sky-200 bg-sky-50 text-sky-700",
+  success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  warning: "border-amber-200 bg-amber-50 text-amber-800",
+  danger: "border-orange-200 bg-orange-50 text-orange-800",
+  critical: "border-red-200 bg-red-50 text-red-700",
 };
 
 const dotClasses: Record<BadgeTone, string> = {
@@ -44,7 +44,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]",
         toneClasses[tone],
         className,
       )}
