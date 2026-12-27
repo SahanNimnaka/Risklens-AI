@@ -1,11 +1,15 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import type { ActionPlanListItem } from "../../../api/types";
 import { RuleHitCard } from "../../../components/risk/RuleHitCard";
 import { Badge } from "../../../components/ui/Badge";
 import { buttonClasses } from "../../../components/ui/Button";
+import {
+  DetailMetadata,
+  DetailSection,
+} from "../../../components/ui/DetailSection";
 import { EmptyState } from "../../../components/ui/EmptyState";
+import { StatTile } from "../../../components/ui/StatTile";
 import { formatCount, formatDate, formatNumber } from "../../../lib/format";
 import {
   actionStatusLabels,
@@ -24,26 +28,6 @@ interface ActionDetailPanelProps {
   action: ActionPlanListItem;
   asOf: string;
   isDefault: boolean;
-}
-
-interface MetricTileProps {
-  label: string;
-  value: ReactNode;
-  detail: string;
-}
-
-function MetricTile({ label, value, detail }: MetricTileProps) {
-  return (
-    <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-      <dt className="text-xs text-slate-600">{label}</dt>
-      <dd className="mt-0.5 text-xl font-semibold tabular-nums text-slate-950">
-        {value}
-        <span className="mt-0.5 block text-xs font-normal leading-relaxed text-slate-600">
-          {detail}
-        </span>
-      </dd>
-    </div>
-  );
 }
 
 /**
@@ -105,47 +89,38 @@ export function ActionDetailPanel({
         recalculated here.
       </p>
 
-      <section aria-labelledby="action-description-heading">
-        <h3
-          id="action-description-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Remediation action
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-800">
+      <DetailSection
+        id="action-description-heading"
+        title="Remediation action"
+      >
+        <p className="rounded-xl border border-slate-200/70 bg-gradient-to-br from-slate-50/80 via-white to-white p-4 text-sm leading-relaxed text-slate-800">
           {action.action_description}
         </p>
-      </section>
+      </DetailSection>
 
-      <section aria-labelledby="action-metadata-heading">
-        <h3
-          id="action-metadata-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Action details
-        </h3>
-        <dl className="mt-3 grid gap-4 sm:grid-cols-2">
+      <DetailSection id="action-metadata-heading" title="Action details">
+        <DetailMetadata>
           <div>
             <dt className="text-xs text-slate-500">Action ID</dt>
-            <dd className="mt-0.5 font-mono text-sm text-slate-900">
+            <dd className="mt-1 font-mono text-sm text-slate-900">
               {action.action_id}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Assigned owner</dt>
-            <dd className="mt-0.5 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-slate-900">
               {action.assigned_owner}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Due date</dt>
-            <dd className="mt-0.5 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-slate-900">
               {formatDate(action.due_date)}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Completion date</dt>
-            <dd className="mt-0.5 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-slate-900">
               {action.completion_date
                 ? formatDate(action.completion_date)
                 : "Not completed"}
@@ -153,7 +128,7 @@ export function ActionDetailPanel({
           </div>
           <div>
             <dt className="text-xs text-slate-500">Finding</dt>
-            <dd className="mt-0.5 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-slate-900">
               <span className="font-mono text-xs text-slate-600">
                 {action.finding_ref}
               </span>{" "}
@@ -162,41 +137,40 @@ export function ActionDetailPanel({
           </div>
           <div>
             <dt className="text-xs text-slate-500">Audit</dt>
-            <dd className="mt-0.5 text-sm text-slate-900">
+            <dd className="mt-1 text-sm text-slate-900">
               <span className="font-mono text-xs text-slate-600">
                 {action.audit_ref}
               </span>{" "}
               · {action.audit_title}
             </dd>
           </div>
-        </dl>
-      </section>
+        </DetailMetadata>
+      </DetailSection>
 
-      <section aria-labelledby="action-risk-heading">
-        <h3
-          id="action-risk-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Action risk attribution
-        </h3>
-
-        <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MetricTile
+      <DetailSection
+        id="action-risk-heading"
+        title="Action risk attribution"
+        description="R1 and R5 applications recorded by the API for this action at the selected evaluation date."
+      >
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <StatTile
             label="Action rule points"
             value={formatNumber(action.rule_points)}
             detail="Sum of R1 and R5 hits on this action"
+            tone={action.rule_points > 0 ? "teal" : "default"}
           />
-          <MetricTile
+          <StatTile
             label="Rule hits"
             value={formatNumber(action.rule_hits.length)}
             detail="Overdue-action and blocked-action applications"
           />
-          <MetricTile
+          <StatTile
             label="Overdue state"
             value={action.is_overdue ? "Overdue" : "Not overdue"}
             detail="Computed by the API, not the browser"
+            tone={action.is_overdue ? "warning" : "default"}
           />
-          <MetricTile
+          <StatTile
             label="Days overdue"
             value={
               action.is_overdue ? formatNumber(action.days_overdue) : "—"
@@ -206,18 +180,17 @@ export function ActionDetailPanel({
                 ? "Days past the due date at the evaluation date"
                 : "No overdue period at the evaluation date"
             }
+            tone={action.is_overdue ? "critical" : "default"}
           />
         </dl>
 
         {action.rule_hits.length === 0 ? (
-          <div className="mt-4">
-            <EmptyState
-              title="No action-level rule hits at this date"
-              description="This action is not overdue, blocked or otherwise matched by R1 or R5 at the selected evaluation date. Its action rule points are zero."
-            />
-          </div>
+          <EmptyState
+            title="No action-level rule hits at this date"
+            description="This action is not overdue, blocked or otherwise matched by R1 or R5 at the selected evaluation date. Its action rule points are zero."
+          />
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="space-y-3">
             {action.rule_hits.map((hit, index) => (
               <li key={`${hit.rule_id}-${hit.entity_ref}-${index}`}>
                 <RuleHitCard hit={hit} />
@@ -225,16 +198,10 @@ export function ActionDetailPanel({
             ))}
           </ul>
         )}
-      </section>
+      </DetailSection>
 
-      <section aria-labelledby="action-links-heading">
-        <h3
-          id="action-links-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Related records
-        </h3>
-        <div className="mt-3 flex flex-wrap gap-2">
+      <DetailSection id="action-links-heading" title="Related records">
+        <div className="flex flex-wrap gap-2">
           <Link to={auditFindingsHref} className={buttonClasses("secondary", "sm")}>
             View findings for {action.audit_ref}
           </Link>
@@ -242,11 +209,11 @@ export function ActionDetailPanel({
             View all actions for {action.audit_ref}
           </Link>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="text-xs leading-relaxed text-slate-500">
           These links apply the audit filter to the finding and action registers
           and keep the current evaluation date.
         </p>
-      </section>
+      </DetailSection>
     </div>
   );
 }
