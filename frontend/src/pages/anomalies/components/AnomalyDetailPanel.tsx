@@ -8,9 +8,11 @@ import type {
 } from "../../../api/types";
 import { Badge } from "../../../components/ui/Badge";
 import { buttonClasses } from "../../../components/ui/Button";
+import { DetailSection } from "../../../components/ui/DetailSection";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { ErrorState } from "../../../components/ui/ErrorState";
 import { LoadingState } from "../../../components/ui/LoadingState";
+import { StatTile } from "../../../components/ui/StatTile";
 import { useApiQuery } from "../../../hooks/useApiQuery";
 import {
   formatAnomalyFeature,
@@ -37,32 +39,12 @@ interface AnomalyDetailPanelProps {
   disclaimer: string | null;
 }
 
-interface MetricTileProps {
-  label: string;
-  value: string;
-  detail: string;
-}
-
-function MetricTile({ label, value, detail }: MetricTileProps) {
-  return (
-    <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-      <dt className="text-xs text-slate-600">{label}</dt>
-      <dd className="mt-0.5 text-xl font-semibold tabular-nums text-slate-950">
-        {value}
-        <span className="mt-0.5 block text-xs font-normal leading-relaxed text-slate-600">
-          {detail}
-        </span>
-      </dd>
-    </div>
-  );
-}
-
 function DeviationCard({ deviation }: { deviation: FeatureDeviation }) {
   const above = deviation.direction === "above_peer";
   const magnitude = Math.min(Math.abs(deviation.robust_z) / 5, 1) * 50;
 
   return (
-    <li className="rounded-md border border-slate-200 bg-white p-3.5">
+    <li className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-900">
@@ -78,7 +60,7 @@ function DeviationCard({ deviation }: { deviation: FeatureDeviation }) {
           <span className="text-sm font-semibold tabular-nums text-slate-900">
             {formatSignedRobustZ(deviation.robust_z)}
           </span>
-          <span className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
+          <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500">
             Robust z
           </span>
           <Badge tone={deviation.direction === "at_peer" ? "neutral" : "info"}>
@@ -93,13 +75,17 @@ function DeviationCard({ deviation }: { deviation: FeatureDeviation }) {
       </div>
 
       <div
-        className="relative mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-100"
+        className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"
         aria-hidden="true"
       >
         <span className="absolute inset-y-0 left-1/2 w-px bg-slate-300" />
         {magnitude > 0 && (
           <span
-            className="absolute inset-y-0 rounded-full bg-sky-400"
+            className={
+              above
+                ? "absolute inset-y-0 rounded-full bg-gradient-to-r from-accent-400 to-indigo-500"
+                : "absolute inset-y-0 rounded-full bg-gradient-to-l from-indigo-500 to-accent-400"
+            }
             style={
               above
                 ? { left: "50%", width: `${magnitude}%` }
@@ -169,69 +155,62 @@ export function AnomalyDetailPanel({
         peers. It is not a risk score, a fraud finding or a measure of accuracy.
       </p>
 
-      <section aria-labelledby="anomaly-metrics-heading">
-        <h3
-          id="anomaly-metrics-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Anomaly result
-        </h3>
-        <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <MetricTile
+      <DetailSection
+        id="anomaly-metrics-heading"
+        title="Anomaly result"
+        description="Values are returned by the API and are not recalculated in the browser."
+      >
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <StatTile
             label="Anomaly score"
             value={formatDecimal(score, 3)}
             detail="Continuous score; higher means more unusual"
+            tone="teal"
           />
-          <MetricTile
+          <StatTile
             label="Score percentile"
             value={formatPercent(percentile, 1)}
             detail="Percentage of eligible audits at or below this score"
           />
-          <MetricTile
+          <StatTile
             label="API rank"
             value={rank === null ? "—" : `#${formatNumber(rank)}`}
             detail="Position in the API's ranked list"
           />
-          <MetricTile
+          <StatTile
             label="Rule points (context)"
             value={formatNumber(rulePoints)}
             detail="Joined after scoring; never a model input"
           />
         </dl>
-      </section>
+      </DetailSection>
 
-      <div className="rounded-md border border-sky-200 bg-sky-50 px-3.5 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-sky-900">
+      <div className="relative overflow-hidden rounded-xl border border-sky-200/80 bg-gradient-to-br from-sky-50 via-sky-50/60 to-white px-4 py-3.5">
+        <span
+          className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-sky-400 to-indigo-500"
+          aria-hidden="true"
+        />
+        <p className="pl-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-900">
           Advisory disclaimer
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-sky-900">
+        <p className="mt-1 pl-2 text-sm leading-relaxed text-sky-900">
           {detail?.disclaimer ??
             disclaimer ??
             "Anomaly results are advisory and do not indicate fraud or misconduct."}
         </p>
       </div>
 
-      <section aria-labelledby="anomaly-deviations-heading">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3
-            id="anomaly-deviations-heading"
-            className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-          >
-            Peer-relative deviations
-          </h3>
-          {detail && (
-            <p className="text-xs text-slate-500">
-              {formatNumber(deviations.length)} features, ordered by absolute
-              robust z-score
-            </p>
-          )}
-        </div>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Positive values are above the peer median and negative values below.
-          Either direction can be unusual; neither is inherently better.
-        </p>
-
-        <div className="mt-3" aria-busy={query.loading}>
+      <DetailSection
+        id="anomaly-deviations-heading"
+        title="Peer-relative deviations"
+        description="Positive values are above the peer median and negative values below. Either direction can be unusual; neither is inherently better."
+        aside={
+          detail
+            ? `${formatNumber(deviations.length)} features, ordered by absolute robust z-score`
+            : undefined
+        }
+      >
+        <div aria-busy={query.loading}>
           {query.loading ? (
             <LoadingState label="Loading feature deviations" rows={6} />
           ) : query.error ? (
@@ -256,25 +235,19 @@ export function AnomalyDetailPanel({
             </ul>
           )}
         </div>
-      </section>
+      </DetailSection>
 
-      <section aria-labelledby="anomaly-rules-heading">
-        <h3
-          id="anomaly-rules-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Deterministic rule context
-        </h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
-          Rule points and IDs are joined after scoring for context only. They
-          never change the anomaly result.
-        </p>
+      <DetailSection
+        id="anomaly-rules-heading"
+        title="Deterministic rule context"
+        description="Rule points and IDs are joined after scoring for context only. They never change the anomaly result."
+      >
         {ruleIds.length === 0 ? (
-          <p className="mt-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-600">
             No rule IDs are linked to this audit at the selected date.
           </p>
         ) : (
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {ruleIds.map((ruleId) => (
               <Badge key={ruleId} className="font-mono text-[10px]">
                 {ruleId}
@@ -282,69 +255,55 @@ export function AnomalyDetailPanel({
             ))}
           </div>
         )}
-      </section>
+      </DetailSection>
 
       {detector && (
-        <section aria-labelledby="anomaly-detector-heading">
-          <h3
-            id="anomaly-detector-heading"
-            className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-          >
-            Detector configuration
-          </h3>
-          <dl className="mt-3 grid grid-cols-2 gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
+        <DetailSection
+          id="anomaly-detector-heading"
+          title="Detector configuration"
+          description="Fixed configuration returned by the API. Scores are deterministic for this dataset and evaluation date."
+        >
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-4 rounded-xl border border-slate-200/70 bg-gradient-to-br from-slate-50/80 via-white to-white p-4 sm:grid-cols-3">
             <div>
               <dt className="text-[11px] text-slate-500">Method</dt>
-              <dd className="mt-0.5 text-sm text-slate-900">
-                {detector.method}
-              </dd>
+              <dd className="mt-1 text-sm text-slate-900">{detector.method}</dd>
             </div>
             <div>
               <dt className="text-[11px] text-slate-500">Estimators</dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-slate-900">
+              <dd className="mt-1 text-sm tabular-nums text-slate-900">
                 {formatNumber(detector.n_estimators)}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] text-slate-500">Contamination</dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-slate-900">
+              <dd className="mt-1 text-sm tabular-nums text-slate-900">
                 {formatPercent(detector.contamination * 100, 0)}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] text-slate-500">Random state</dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-slate-900">
+              <dd className="mt-1 text-sm tabular-nums text-slate-900">
                 {formatNumber(detector.random_state)}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] text-slate-500">Min peer audits</dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-slate-900">
+              <dd className="mt-1 text-sm tabular-nums text-slate-900">
                 {formatNumber(detector.min_peer_audits)}
               </dd>
             </div>
             <div>
               <dt className="text-[11px] text-slate-500">Features</dt>
-              <dd className="mt-0.5 text-sm tabular-nums text-slate-900">
+              <dd className="mt-1 text-sm tabular-nums text-slate-900">
                 {formatNumber(detector.feature_names.length)}
               </dd>
             </div>
           </dl>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
-            Fixed configuration returned by the API. Scores are deterministic
-            for this dataset and evaluation date.
-          </p>
-        </section>
+        </DetailSection>
       )}
 
-      <section aria-labelledby="anomaly-links-heading">
-        <h3
-          id="anomaly-links-heading"
-          className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-        >
-          Related records
-        </h3>
-        <div className="mt-3 flex flex-wrap gap-2">
+      <DetailSection id="anomaly-links-heading" title="Related records">
+        <div className="flex flex-wrap gap-2">
           <Link to={auditFindingsHref} className={buttonClasses("secondary", "sm")}>
             View findings for {audit.audit_ref}
           </Link>
@@ -352,11 +311,11 @@ export function AnomalyDetailPanel({
             View action plans for {audit.audit_ref}
           </Link>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="text-xs leading-relaxed text-slate-500">
           These links apply the audit filter to the registers and keep the
           current evaluation date.
         </p>
-      </section>
+      </DetailSection>
     </div>
   );
 }
