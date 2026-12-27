@@ -13,6 +13,7 @@ import {
   ControlsIcon,
   DashboardIcon,
   FindingsIcon,
+  RecurringIcon,
 } from "../ui/icons";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
@@ -45,7 +46,10 @@ const NAV_SECTIONS: NavSection[] = [
   },
   {
     label: "Analytics",
-    items: [{ to: "/anomalies", label: "Anomalies", icon: AnomaliesIcon }],
+    items: [
+      { to: "/recurring", label: "Recurring findings", icon: RecurringIcon },
+      { to: "/anomalies", label: "Anomalies", icon: AnomaliesIcon },
+    ],
   },
 ];
 

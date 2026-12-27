@@ -15,6 +15,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/audits": "Audits",
   "/findings": "Risk findings",
   "/controls": "Controls",
+  "/recurring": "Recurring findings",
   "/anomalies": "Anomalies",
   "/actions": "Action plans",
 };
