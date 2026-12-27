@@ -22,7 +22,8 @@ export function LoadingState({
         <div
           key={index}
           aria-hidden="true"
-          className="h-10 rounded-md bg-slate-100 motion-safe:animate-pulse"
+          className="skeleton-shimmer h-10 rounded-xl"
+          style={{ opacity: Math.max(0.45, 1 - index * 0.09) }}
         />
       ))}
     </div>
