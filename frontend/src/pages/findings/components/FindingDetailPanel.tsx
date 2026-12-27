@@ -133,7 +133,18 @@ export function FindingDetailPanel({
           <div>
             <dt className="text-xs text-slate-500">Control</dt>
             <dd className="mt-1 font-mono text-sm text-slate-900">
-              {finding.control_ref ?? "Not linked"}
+              {finding.control_ref ? (
+                <Link
+                  to={withAsOf("/controls", asOf, isDefault, {
+                    search: finding.control_ref,
+                  })}
+                  className="text-accent-700 hover:underline"
+                >
+                  {finding.control_ref}
+                </Link>
+              ) : (
+                "Not linked"
+              )}
             </dd>
           </div>
           <div>
