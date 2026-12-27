@@ -44,6 +44,8 @@ Default date `as_of=2026-10-31`:
 | Finding direct rule points | 1,227 |
 | Anomaly-eligible audits | 56 |
 | Advisory flags | 6 |
+| Weak controls | 11 of 30 |
+| Recurring patterns | 11, covering 51 findings |
 | Top anomaly | `AUD-2024-0005`, score 0.639 |
 
 Historical date `as_of=2026-06-30`:
@@ -140,7 +142,17 @@ On any register:
 - Try an unknown enum value in the URL; it is ignored and is not sent to the
   API.
 
-### 8. Optional: edge cases and recovery
+### 8. Controls and recurring findings
+
+1. Open `/controls`. The weakest control, `CTL-PRC-002`, is first with **17**
+   linked findings, **4** unresolved.
+2. Open it and choose **View 17 linked findings**. The findings register opens
+   filtered to that control.
+3. Open `/recurring`. The largest pattern is **Process gap** in Procurement:
+   **10** findings, **8** unresolved.
+4. On any register, choose **Export CSV** to download the filtered rows.
+
+### 9. Optional: edge cases and recovery
 
 - **Invalid date:** open `/audits?as_of=2026-02-31`. The app falls back to
   `2026-10-31` and removes the malformed parameter.
@@ -167,26 +179,26 @@ On any register:
 - `as_of` changes which findings are visible and how overdue is evaluated.
   Status and effectiveness columns are current-state values, not history.
 - Anomaly flags are peer-relative and advisory. "Unusual" is not "bad".
-- The app is local and read-only. It has no authentication, pagination, write
-  path, rate limiting or production hosting configuration.
-- The frontend depends on the same-origin `/api` proxy. A static build pointed
-  directly at the backend will not work because CORS is not configured.
+- The app is read-only. It has no authentication, pagination, write path or rate
+  limiting.
+- Local runs use the same-origin `/api` proxy. A browser origin that calls the
+  backend directly must be listed in `CORS_ALLOWED_ORIGINS`.
 
 ## Validation checklist
 
 ```powershell
 # repository root
-.\.venv\Scripts\python.exe -m pytest -q        # 139 passed, 1 warning
+.\.venv\Scripts\python.exe -m pytest -q        # 180 passed, 1 warning
 
 # frontend/
-npm test                                       # 86 passed across 10 files
+npm test                                       # 95 passed across 12 files
 npm run typecheck                              # clean
-npm run build                                  # succeeds; chunk-size warning remains
+npm run build                                  # succeeds
 ```
 
 Manual checks:
 
-- All five pages load at `2026-10-31` with the baseline values above.
+- All seven pages load at `2026-10-31` with the baseline values above.
 - `2026-06-30` propagates to every page and drawer link.
 - The audit → findings → action chain works at `2026-06-30`.
 - Reloading a filtered register restores the filters and `as_of`.
